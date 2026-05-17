@@ -1,0 +1,1457 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>M1 — อุปกรณ์การเชื่อมแก๊ส OAW</title>
+<style>
+/* ═══════════════════════════════════════════════
+   ROOT & RESET
+═══════════════════════════════════════════════ */
+:root {
+  --orange:       #C55A11;
+  --orange-light: #FDE9D9;
+  --blue-dark:    #1F4E79;
+  --blue-mid:     #2E75B6;
+  --blue-light:   #D0E4F5;
+  --green:        #375623;
+  --green-light:  #E2EFDA;
+  --red:          #C00000;
+  --red-light:    #FFE4E4;
+  --gray-dark:    #404040;
+  --gray-mid:     #D9D9D9;
+  --gray-light:   #F5F5F5;
+  --white:        #FFFFFF;
+  --font:         'Segoe UI', 'TH Sarabun New', sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);background:#EAEEF3;color:var(--gray-dark);min-height:100vh;
+     display:flex;flex-direction:column;overflow-x:hidden}
+
+/* ═══════════════════════════════════════════════
+   TOP BAR
+═══════════════════════════════════════════════ */
+.topbar{
+  background:var(--blue-dark);color:#fff;
+  padding:10px 20px;display:flex;align-items:center;gap:16px;
+  box-shadow:0 2px 8px rgba(0,0,0,.3);flex-shrink:0;
+}
+.topbar .module-badge{
+  background:var(--orange);color:#fff;
+  font-weight:700;font-size:16px;padding:4px 12px;border-radius:6px;
+}
+.topbar h1{font-size:17px;font-weight:600;flex:1}
+.topbar .ctrl-btns{display:flex;gap:8px}
+.topbar .ctrl-btns button{
+  background:rgba(255,255,255,.15);border:none;color:#fff;
+  padding:5px 10px;border-radius:5px;cursor:pointer;font-size:17px;
+  transition:.2s;
+}
+.topbar .ctrl-btns button:hover{background:rgba(255,255,255,.3)}
+
+/* ═══════════════════════════════════════════════
+   PROGRESS BAR
+═══════════════════════════════════════════════ */
+.progress-bar-wrap{
+  background:var(--blue-dark);padding:0 20px 10px;
+}
+.progress-track{
+  background:rgba(255,255,255,.2);border-radius:10px;height:8px;
+  position:relative;overflow:hidden;
+}
+.progress-fill{
+  background:linear-gradient(90deg,#FFA040,#FF6B00);height:100%;
+  border-radius:10px;transition:width .5s ease;
+}
+.progress-label{color:rgba(255,255,255,.8);font-size:17px;margin-top:4px}
+
+/* ═══════════════════════════════════════════════
+   MODE TOGGLE
+═══════════════════════════════════════════════ */
+.mode-bar{
+  background:#fff;border-bottom:2px solid var(--gray-mid);
+  padding:8px 20px;display:flex;align-items:center;gap:12px;
+  flex-shrink:0;
+}
+.mode-btn{
+  padding:6px 16px;border:2px solid var(--gray-mid);background:#fff;
+  border-radius:20px;cursor:pointer;font-size:17px;font-family:var(--font);
+  transition:.2s;color:var(--gray-dark);
+}
+.mode-btn.active{
+  background:var(--orange);border-color:var(--orange);color:#fff;
+  box-shadow:0 2px 6px rgba(197,90,17,.4);
+}
+.mode-btn:not(.active):hover{background:var(--orange-light);border-color:var(--orange)}
+.flow-btn{
+  margin-left:auto;padding:6px 16px;
+  background:var(--blue-dark);border:none;color:#fff;
+  border-radius:20px;cursor:pointer;font-size:17px;font-family:var(--font);
+  transition:.2s;
+}
+.flow-btn:hover{background:var(--blue-mid)}
+.flow-btn.playing{background:#C00000}
+
+/* ═══════════════════════════════════════════════
+   MAIN CONTENT  (diagram | info panel)
+═══════════════════════════════════════════════ */
+.main-content{
+  display:flex;flex:1;padding:16px;gap:16px;
+  min-height:0;overflow:hidden;
+}
+
+/* ─── Diagram zone ─────────────────────────── */
+.diagram-zone{
+  background:#fff;border-radius:12px;
+  box-shadow:0 2px 12px rgba(0,0,0,.1);
+  flex:0 0 60%;display:flex;flex-direction:column;
+  position:relative;overflow:hidden;
+  transition:flex .3s ease;
+}
+.diagram-zone.quiz-active{flex:0 0 55%}
+#oaw-svg{width:100%;height:100%;display:block}
+
+/* ─── Info Panel ───────────────────────────── */
+.info-panel{
+  background:#fff;border-radius:12px;
+  box-shadow:0 2px 12px rgba(0,0,0,.1);
+  flex:1;display:flex;flex-direction:column;
+  overflow:hidden;transition:.3s ease;
+}
+.info-panel.hidden{transform:translateX(110%);opacity:0;pointer-events:none}
+
+.info-header{
+  background:linear-gradient(135deg,var(--orange),#E8783A);
+  color:#fff;padding:14px 18px;flex-shrink:0;
+}
+.info-header .info-icon{font-size:31px;display:block;margin-bottom:4px}
+.info-header .info-name{font-size:18px;font-weight:700}
+.info-header .info-en{font-size:17px;opacity:.85}
+
+.info-body{padding:16px 18px;overflow-y:auto;flex:1}
+.info-section{margin-bottom:14px}
+.info-section h4{
+  font-size:17px;font-weight:700;text-transform:uppercase;
+  color:var(--blue-mid);letter-spacing:.5px;margin-bottom:6px;
+}
+.info-section p{font-size:17px;line-height:1.6;color:var(--gray-dark)}
+.safety-box{
+  background:var(--red-light);border-left:4px solid var(--red);
+  border-radius:0 6px 6px 0;padding:10px 12px;
+  font-size:17px;color:#8B0000;line-height:1.5;
+}
+.safety-box strong{display:block;margin-bottom:2px;font-size:17px}
+
+.info-placeholder{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  height:100%;color:#aaa;text-align:center;gap:12px;
+  padding:20px;
+}
+.info-placeholder .ph-icon{font-size:56px}
+.info-placeholder p{font-size:17px;line-height:1.6}
+
+.info-nav{
+  display:flex;justify-content:space-between;padding:10px 18px;
+  border-top:1px solid var(--gray-mid);flex-shrink:0;
+}
+.info-nav button{
+  padding:6px 14px;border:2px solid var(--orange);
+  background:#fff;color:var(--orange);border-radius:6px;
+  cursor:pointer;font-size:17px;font-family:var(--font);transition:.2s;
+}
+.info-nav button:hover{background:var(--orange);color:#fff}
+.info-nav .dot-nav{display:flex;gap:6px;align-items:center}
+.info-nav .dot{
+  width:8px;height:8px;border-radius:50%;background:var(--gray-mid);
+  cursor:pointer;transition:.2s;
+}
+.info-nav .dot.active{background:var(--orange)}
+
+/* ═══════════════════════════════════════════════
+   QUIZ MODE — Drag & Drop
+═══════════════════════════════════════════════ */
+.quiz-panel{
+  background:#fff;border-radius:12px;
+  box-shadow:0 2px 12px rgba(0,0,0,.1);
+  flex:1;display:flex;flex-direction:column;overflow:hidden;
+}
+.quiz-panel.hidden{display:none}
+
+.quiz-header{
+  background:linear-gradient(135deg,var(--blue-dark),var(--blue-mid));
+  color:#fff;padding:12px 16px;flex-shrink:0;
+}
+.quiz-header h3{font-size:16px;font-weight:700}
+.quiz-header p{font-size:17px;opacity:.85;margin-top:2px}
+
+.quiz-labels{
+  padding:12px 14px;display:flex;flex-wrap:wrap;
+  gap:8px;border-bottom:1px solid var(--gray-mid);flex-shrink:0;
+}
+.quiz-label{
+  background:var(--blue-light);border:2px solid var(--blue-mid);
+  border-radius:8px;padding:5px 12px;font-size:17px;
+  cursor:grab;user-select:none;transition:.2s;white-space:nowrap;
+  color:var(--blue-dark);font-weight:600;
+}
+.quiz-label:active{cursor:grabbing;transform:scale(1.05)}
+.quiz-label.used{opacity:.3;pointer-events:none}
+.quiz-label.dragging{
+  opacity:.7;transform:scale(1.08);
+  box-shadow:0 4px 16px rgba(0,0,0,.25);
+}
+
+.quiz-score{
+  padding:8px 14px;background:var(--gray-light);
+  font-size:17px;display:flex;justify-content:space-between;align-items:center;
+  flex-shrink:0;
+}
+.quiz-score .score-num{font-weight:700;color:var(--blue-dark);font-size:16px}
+.quiz-reset-btn{
+  padding:4px 10px;background:#fff;border:1px solid var(--gray-mid);
+  border-radius:5px;cursor:pointer;font-size:17px;font-family:var(--font);
+}
+
+/* ═══════════════════════════════════════════════
+   HOTSPOT SVG circles
+═══════════════════════════════════════════════ */
+.hotspot-group{cursor:pointer}
+.hotspot-pulse{
+  animation:pulse-ring 1.5s ease-out infinite;
+}
+@keyframes pulse-ring{
+  0%{r:12;opacity:.8}
+  100%{r:22;opacity:0}
+}
+.hotspot-inner{transition:.2s}
+.hotspot-group:hover .hotspot-inner{r:13}
+.hotspot-group.active .hotspot-inner{fill:#C55A11}
+
+/* Drop zone highlight */
+.drop-zone{
+  transition:all .2s;cursor:pointer;
+}
+.drop-zone.over{
+  stroke:#2E75B6;stroke-width:3;
+  filter:drop-shadow(0 0 6px rgba(46,117,182,.5));
+}
+.drop-zone.correct{stroke:#375623;fill:rgba(55,86,35,.2)}
+.drop-zone.wrong{stroke:#C00000;fill:rgba(192,0,0,.1)}
+
+/* ═══════════════════════════════════════════════
+   FLOW ANIMATION  (gas lines)
+═══════════════════════════════════════════════ */
+.flow-line-c2h2{
+  stroke:#C55A11;stroke-width:4;fill:none;
+  stroke-dasharray:12 6;
+  stroke-dashoffset:0;
+  animation:flow-c2h2 2s linear infinite;
+  display:none;
+}
+.flow-line-o2{
+  stroke:#2E75B6;stroke-width:4;fill:none;
+  stroke-dasharray:12 6;
+  stroke-dashoffset:0;
+  animation:flow-o2 2s linear infinite .5s;
+  display:none;
+}
+.flow-active .flow-line-c2h2,
+.flow-active .flow-line-o2{display:block}
+@keyframes flow-c2h2{from{stroke-dashoffset:36}to{stroke-dashoffset:0}}
+@keyframes flow-o2{from{stroke-dashoffset:36}to{stroke-dashoffset:0}}
+
+/* ═══════════════════════════════════════════════
+   COMPLETE MODAL
+═══════════════════════════════════════════════ */
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,.5);
+  display:flex;align-items:center;justify-content:center;
+  z-index:100;display:none;
+}
+.modal-overlay.show{display:flex}
+.modal-box{
+  background:#fff;border-radius:16px;padding:32px;
+  text-align:center;max-width:380px;width:90%;
+  animation:pop-in .3s ease;
+}
+@keyframes pop-in{
+  from{transform:scale(.7);opacity:0}
+  to{transform:scale(1);opacity:1}
+}
+.modal-box .modal-icon{font-size:65px;margin-bottom:12px}
+.modal-box h2{font-size:23px;margin-bottom:8px;color:var(--blue-dark)}
+.modal-box p{font-size:16px;color:#666;margin-bottom:20px;line-height:1.6}
+.modal-box .modal-score{
+  font-size:37px;font-weight:700;color:var(--orange);margin:8px 0;
+}
+.modal-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.modal-btns button{
+  padding:8px 20px;border-radius:8px;border:none;cursor:pointer;
+  font-size:16px;font-family:var(--font);font-weight:600;transition:.2s;
+}
+.btn-retry{background:#fff;border:2px solid var(--gray-mid);color:var(--gray-dark)}
+.btn-retry:hover{background:var(--gray-light)}
+.btn-next{background:var(--blue-dark);color:#fff}
+.btn-next:hover{background:var(--blue-mid)}
+
+/* Confetti */
+.confetti-piece{
+  position:fixed;width:10px;height:10px;border-radius:2px;
+  animation:confetti-fall 2s ease-in forwards;
+  pointer-events:none;z-index:200;
+}
+@keyframes confetti-fall{
+  0%{transform:translateY(-20px) rotate(0deg);opacity:1}
+  100%{transform:translateY(100vh) rotate(720deg);opacity:0}
+}
+
+/* ═══════════════════════════════════════════════
+   TOOLTIP
+═══════════════════════════════════════════════ */
+.tooltip{
+  position:fixed;background:rgba(31,78,121,.95);color:#fff;
+  padding:5px 10px;border-radius:6px;font-size:17px;
+  pointer-events:none;z-index:50;display:none;white-space:nowrap;
+  box-shadow:0 2px 8px rgba(0,0,0,.3);
+}
+
+/* ════════════════════════════════════════════════════
+   DARK MODE + ENGINEER THEME — GLOBAL OVERRIDE
+════════════════════════════════════════════════════ */
+:root {
+  --orange:#F0883E; --orange-light:#2D1200; --orange-mid:#D0671E;
+  --blue-dark:#1A3A5C; --blue-mid:#58A6FF; --blue-light:#0D2137;
+  --green:#3FB950; --green-light:#0A1F0E;
+  --red:#F85149; --red-light:#200E0E;
+  --yellow:#E3B341; --yellow-light:#1F1700;
+  --gray-dark:#E6EDF3; --gray-mid:#30363D; --gray-light:#1C2128;
+  --white:#161B22;
+  --bg-body:#0D1117; --bg-card:#161B22; --bg-card2:#1C2128;
+  --bg-inset:#010409; --border:#30363D;
+  --text-1:#E6EDF3; --text-2:#8B949E; --text-3:#6E7681;
+  --accent-g:#3FB950; --accent-b:#58A6FF;
+  --mono:'Consolas','SF Mono','Courier New',monospace;
+}
+
+/* ── Body: dark + engineer dot-grid ── */
+body {
+  background-color:#0D1117 !important;
+  background-image:radial-gradient(circle,#21262D 1px,transparent 1px) !important;
+  background-size:28px 28px !important;
+  color:#E6EDF3 !important;
+}
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:#0D1117}
+::-webkit-scrollbar-thumb{background:#30363D;border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:#484F58}
+
+/* ── Topbar ── */
+.topbar{background:#010409 !important;border-bottom:1px solid #30363D !important}
+.topbar h1{color:#E6EDF3 !important}
+.module-badge{
+  background:transparent !important;border:2px solid #F0883E !important;
+  color:#F0883E !important;font-family:var(--mono) !important;letter-spacing:2px !important;
+  border-radius:4px !important;
+}
+.nav-btn{background:#1C2128 !important;border-color:#30363D !important;color:#8B949E !important}
+.nav-btn:hover{background:#21262D !important;color:#E6EDF3 !important}
+.topbar .ctrl-btns button{background:#1C2128 !important;border:1px solid #30363D !important;color:#8B949E !important}
+.topbar .ctrl-btns button:hover{background:#21262D !important;color:#E6EDF3 !important}
+
+/* ── Progress bar ── */
+.progress-bar-wrap{background:#010409 !important;border-bottom:1px solid #30363D !important}
+.progress-track{background:#21262D !important}
+.progress-fill{background:linear-gradient(90deg,#F0883E,#D0671E) !important}
+.progress-label{color:#8B949E !important;font-family:var(--mono) !important}
+
+/* ── Mode bar (M1) ── */
+.mode-bar{background:#161B22 !important;border-bottom:1px solid #30363D !important}
+.mode-btn{background:#1C2128 !important;border-color:#30363D !important;color:#8B949E !important}
+.mode-btn.active{background:#F0883E !important;border-color:#F0883E !important;color:#0D1117 !important}
+.flow-btn{background:#0D2137 !important;color:#58A6FF !important;border:1px solid #1A4B8C !important}
+.flow-btn:hover{background:#1A3A5C !important}
+.flow-btn.playing{background:#3D0A09 !important;color:#F85149 !important;border-color:#F85149 !important}
+
+/* ── Tab bar ── */
+.tab-bar{background:#161B22 !important;border-bottom:1px solid #30363D !important}
+.tab-btn{color:#8B949E !important;font-family:var(--mono) !important}
+.tab-btn.active{color:#F0883E !important;border-bottom-color:#F0883E !important}
+.tab-btn:hover:not(.active){background:#1C2128 !important;color:#E6EDF3 !important}
+
+/* ── Main content area ── */
+.main-content{background:transparent !important}
+
+/* ── Diagram zone (M1) ── */
+.diagram-zone{background:#161B22 !important;border:1px solid #30363D !important}
+
+/* ── Info Panel (M1) ── */
+.info-panel{background:#161B22 !important;border:1px solid #30363D !important}
+.info-header{background:linear-gradient(135deg,#3A1A00,#5A2A00) !important;border-bottom:1px solid #7A3B00 !important}
+.info-header .info-name{color:#E6EDF3 !important}
+.info-header .info-en{color:#D0A060 !important}
+.info-body{background:#161B22 !important}
+.info-section h4{color:#58A6FF !important;font-family:var(--mono) !important;letter-spacing:1px !important}
+.info-section p{color:#C9D1D9 !important;line-height:1.7 !important}
+.safety-box{background:#200E0E !important;border-left:4px solid #F85149 !important;color:#FF7B72 !important}
+.safety-box strong{color:#F85149 !important}
+.info-placeholder{color:#6E7681 !important}
+.info-nav{border-top:1px solid #30363D !important;background:#1C2128 !important}
+.info-nav button{background:#161B22 !important;border-color:#F0883E !important;color:#F0883E !important}
+.info-nav button:hover{background:#F0883E !important;color:#0D1117 !important}
+
+/* ── Theory header ── */
+.theory-header{background:linear-gradient(135deg,#0A1929,#0D2137) !important;border:1px solid #1A3A5C !important}
+.theory-header h2,.theory-header p{color:#E6EDF3 !important}
+.theory-header p{color:#8B949E !important}
+
+/* ── Decision box ── */
+.decision-box{background:#0F1A0A !important;border:2px solid #2D5016 !important}
+.decision-box h4{color:#3FB950 !important}
+.decision-row{color:#E6EDF3 !important}
+.badge-left{background:#0D2137 !important;color:#58A6FF !important}
+.badge-right{background:#2D1200 !important;color:#F0883E !important}
+
+/* ── Tech cards ── */
+.tech-card{background:#161B22 !important;border:1px solid #30363D !important}
+.tech-card.leftward .card-header{background:linear-gradient(135deg,#0A2744,#0E3562) !important;border-bottom:1px solid #1A4B8C !important}
+.tech-card.rightward .card-header{background:linear-gradient(135deg,#2D1200,#4A2000) !important;border-bottom:1px solid #7A3B00 !important}
+.card-header h3{color:#E6EDF3 !important}
+.card-header .subtitle{color:#8B949E !important}
+.spec-row{border-bottom-color:#21262D !important}
+.spec-label{color:#8B949E !important}
+.spec-value{color:#58A6FF !important;font-family:var(--mono) !important}
+.spec-value.green{color:#3FB950 !important}
+.spec-value.orange{color:#F0883E !important}
+
+/* ── Comparison table ── */
+.table-card{background:#161B22 !important;border:1px solid #30363D !important}
+.table-card h3{color:#58A6FF !important}
+.comp-table th{background:#010409 !important;color:#58A6FF !important;border-bottom:2px solid #30363D !important;font-family:var(--mono) !important}
+.comp-table td{border-bottom-color:#21262D !important;color:#E6EDF3 !important}
+.comp-table tr:nth-child(even) td{background:#1C2128 !important}
+.comp-table .lv{color:#58A6FF !important;font-family:var(--mono) !important}
+.comp-table .rv{color:#F0883E !important;font-family:var(--mono) !important}
+
+/* ── Quiz panel ── */
+.quiz-panel{background:#161B22 !important;border:1px solid #30363D !important}
+.quiz-header{background:linear-gradient(135deg,#0A1929,#0D2137) !important}
+.quiz-header h3,.quiz-header p{color:#E6EDF3 !important}
+.quiz-labels{background:#1C2128 !important;border-bottom-color:#30363D !important}
+.quiz-label{background:#0D2137 !important;border-color:#1A4B8C !important;color:#58A6FF !important}
+.quiz-label:hover{background:#1A3A5C !important}
+.quiz-score{background:#1C2128 !important;color:#8B949E !important;border-top:1px solid #30363D !important}
+.quiz-score .score-num{color:#3FB950 !important;font-family:var(--mono) !important}
+.quiz-reset-btn{background:#1C2128 !important;border-color:#30363D !important;color:#8B949E !important}
+
+/* ── Buttons ── */
+.play-btn{background:#F0883E !important;color:#0D1117 !important;font-family:var(--mono) !important}
+.play-btn.playing{background:#3D0A09 !important;color:#F85149 !important;border:1px solid #F85149 !important}
+.reset-btn{background:#1C2128 !important;color:#8B949E !important;border:1px solid #30363D !important}
+
+/* ── Animation tab ── */
+.anim-toolbar{background:#161B22 !important;border:1px solid #30363D !important}
+.anim-toolbar label{color:#8B949E !important}
+#speed-label{color:#F0883E !important;font-family:var(--mono) !important}
+.anim-panel{background:#161B22 !important;border:1px solid #30363D !important}
+.anim-panel-header{background:#1C2128 !important;border-bottom:1px solid #30363D !important}
+.panel-title{color:#E6EDF3 !important}
+.panel-badge.badge-mm{background:#0D2137 !important;color:#58A6FF !important}
+.panel-badge.badge-mm-r{background:#2D1200 !important;color:#F0883E !important}
+.panel-caption{background:rgba(1,4,9,0.85) !important;color:#8B949E !important;font-family:var(--mono) !important}
+
+/* ── Parameter lab ── */
+.param-panel{background:#161B22 !important;border:1px solid #30363D !important}
+.param-panel h3{color:#58A6FF !important;font-family:var(--mono) !important}
+.slider-label-row{color:#E6EDF3 !important}
+.slider-val{color:#F0883E !important;font-family:var(--mono) !important}
+.threshold-hint{background:#1A1400 !important;border-color:#4D3A00 !important;color:#E3B341 !important}
+.decision-result.lw{background:#0D1F2E !important;border-color:#1A4B8C !important}
+.decision-result.rw{background:#2D1200 !important;border-color:#7A3B00 !important}
+.dec-name.blue{color:#58A6FF !important;font-family:var(--mono) !important}
+.dec-name.orange{color:#F0883E !important;font-family:var(--mono) !important}
+.dec-desc{color:#8B949E !important}
+.angle-grid .angle-box{background:#1C2128 !important;border:1px solid #30363D !important}
+.angle-box .alabel{color:#8B949E !important}
+.angle-box .aval{color:#58A6FF !important;font-family:var(--mono) !important}
+.angle-box .aunit{color:#6E7681 !important}
+.angle-box .arange{color:#F0883E !important;font-family:var(--mono) !important}
+.protractor-wrap{background:#1C2128 !important;border:1px solid #30363D !important}
+
+/* ── Bead card ── */
+.bead-card{background:#161B22 !important;border:1px solid #30363D !important}
+.bead-card h3{color:#58A6FF !important}
+.bead-svg-wrap{background:#1C2128 !important;border:1px solid #30363D !important}
+.bead-stats .bead-stat{background:#0D2137 !important;border:1px solid #1A4B8C !important}
+.bead-stat .sl{color:#8B949E !important}
+.bead-stat .sv{color:#58A6FF !important;font-family:var(--mono) !important}
+.bead-stat .su{color:#6E7681 !important}
+
+/* ── Tips card ── */
+.tips-card{background:#161B22 !important;border:1px solid #30363D !important}
+.tips-card h4,.tips-card #tips-h{color:#E3B341 !important;font-family:var(--mono) !important}
+.tip-row{border-bottom-color:#21262D !important;color:#C9D1D9 !important}
+
+/* ── Bottom nav ── */
+.bottom-nav{background:#161B22 !important;border-top:1px solid #30363D !important}
+.bottom-nav .nav-info{color:#6E7681 !important;font-family:var(--mono) !important}
+
+/* ── M2: Flame zone ── */
+.flame-zone{background:#161B22 !important;border:1px solid #30363D !important}
+.flame-zone-title{color:#58A6FF !important;border-bottom:1px solid #30363D !important;background:#1C2128 !important}
+.control-panel{background:#161B22 !important;border:1px solid #30363D !important}
+.cp-section{border-bottom-color:#30363D !important}
+.cp-section h4{color:#58A6FF !important;font-family:var(--mono) !important}
+.slider-row .val-display{color:#F0883E !important;font-family:var(--mono) !important;background:#1C2128 !important;border-color:#30363D !important}
+.temp-display{background:#010409 !important;border:1px solid #30363D !important}
+.temp-label{color:#6E7681 !important}
+.zone-bar .z{font-family:var(--mono) !important}
+
+/* ── M2: Theory table ── */
+.theory-table{background:#161B22 !important}
+.theory-table th{background:#010409 !important;color:#58A6FF !important;border-color:#30363D !important}
+.theory-table td{border-color:#21262D !important;color:#E6EDF3 !important}
+.theory-table tr:nth-child(even) td{background:#1C2128 !important}
+
+/* ── M2: Quiz cards ── */
+.quiz-card{background:#161B22 !important;border:1px solid #30363D !important}
+.quiz-score-bar{background:#1C2128 !important;border-bottom:1px solid #30363D !important;color:#8B949E !important}
+
+/* ── M2: Modal ── */
+.modal-overlay{background:rgba(1,4,9,0.85) !important}
+.modal-box{background:#161B22 !important;border:1px solid #30363D !important;color:#E6EDF3 !important}
+.modal-box h2{color:#58A6FF !important}
+.modal-box p{color:#8B949E !important}
+.modal-box .modal-score{color:#F0883E !important;font-family:var(--mono) !important}
+
+/* ── Engineer accent: section labels ── */
+.info-section h4::before{content:'[ ';color:#3FB950;font-family:var(--mono)}
+.info-section h4::after{content:' ]';color:#3FB950;font-family:var(--mono)}
+.table-card h3::before,.bead-card h3::before,.param-panel h3::before{content:'// ';color:#3FB950;font-family:var(--mono);font-size:0.85em}
+
+/* ── Select / input dark ── */
+select{background:#1C2128 !important;color:#E6EDF3 !important;border-color:#30363D !important}
+input[type=range]{accent-color:#F0883E !important}
+
+
+@keyframes confFall {
+  0%   { transform: translateY(0) rotate(0deg); opacity:1; }
+  100% { transform: translateY(110vh) rotate(720deg); opacity:0; }
+}
+</style>
+</head>
+<body>
+<div style="background:#010409;border-bottom:1px solid #30363D;padding:8px 16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px">
+  <span style="color:#8B949E;font-weight:600;margin-right:4px">โมดูล:</span>
+  <a href="M1_OAW_Equipment.html" style="padding:3px 10px;border-radius:5px;background:#C55A11;color:#fff;text-decoration:none;font-weight:700">M1 OAW อุปกรณ์</a>
+  <a href="M2_OAW_Flame.html"     style="padding:3px 10px;border-radius:5px;background:#21262D;color:#8B949E;text-decoration:none;font-weight:400">M2 OAW เปลวไฟ</a>
+  <a href="M3_OAW_Technique.html" style="padding:3px 10px;border-radius:5px;background:#21262D;color:#8B949E;text-decoration:none;font-weight:400">M3 OAW เทคนิค</a>
+  <a href="M4_SMAW_Parameters.html" style="padding:3px 10px;border-radius:5px;background:#21262D;color:#8B949E;text-decoration:none;font-weight:400">M4 SMAW</a>
+  <a href="M5_GMAW_Parameters.html" style="padding:3px 10px;border-radius:5px;background:#21262D;color:#8B949E;text-decoration:none;font-weight:400">M5 GMAW</a>
+  <a href="M6_GTAW_Parameters.html" style="padding:3px 10px;border-radius:5px;background:#21262D;color:#8B949E;text-decoration:none;font-weight:400">M6 GTAW</a>
+</div>
+
+
+<!-- ══════════════════════════════════════
+     TOP BAR
+══════════════════════════════════════ -->
+<div class="topbar">
+  <span class="module-badge">M1</span>
+  <h1>อุปกรณ์การเชื่อมแก๊สออกซิอะเซทิลีน (OAW)</h1>
+  <div class="ctrl-btns">
+    <button onclick="toggleSound()" id="snd-btn">🔊 เสียง</button>
+    <button onclick="showHelp()">ℹ️ วิธีใช้</button>
+    <button onclick="resetAll()">⟳ รีเซ็ต</button>
+  </div>
+</div>
+
+<!-- Progress -->
+<div class="progress-bar-wrap">
+  <div class="progress-track">
+    <div class="progress-fill" id="prog-fill" style="width:0%"></div>
+  </div>
+  <div class="progress-label" id="prog-label">โหมดสำรวจ: คลิกวงกลมสีส้มเพื่อเรียนรู้อุปกรณ์แต่ละชิ้น (0/8)</div>
+</div>
+
+<!-- Mode bar -->
+<div class="mode-bar">
+  <button class="mode-btn active" id="btn-explore" onclick="setMode('explore')">🔍 สำรวจ (Explore)</button>
+  <button class="mode-btn" id="btn-quiz" onclick="setMode('quiz')">🏷️ ทดสอบ (Label Quiz)</button>
+  <button class="flow-btn" id="flow-btn" onclick="toggleFlow()">▶ แสดงการไหลของแก๊ส</button>
+</div>
+
+<!-- Main -->
+<div class="main-content">
+
+  <!-- DIAGRAM -->
+  <div class="diagram-zone" id="diagram-zone">
+    <svg id="oaw-svg" viewBox="0 0 800 520" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <!-- Acetylene cylinder: maroon-red like real ACETYLENE tank -->
+        <linearGradient id="g-c2h2" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%"   stop-color="#8B1A00"/>
+          <stop offset="25%"  stop-color="#CC3300"/>
+          <stop offset="55%"  stop-color="#E84010"/>
+          <stop offset="80%"  stop-color="#C03010"/>
+          <stop offset="100%" stop-color="#7A1800"/>
+        </linearGradient>
+        <!-- Oxygen cylinder: dark charcoal/black like real O2 tank -->
+        <linearGradient id="g-o2" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%"   stop-color="#1A1A1A"/>
+          <stop offset="25%"  stop-color="#2D2D2D"/>
+          <stop offset="55%"  stop-color="#404040"/>
+          <stop offset="80%"  stop-color="#2A2A2A"/>
+          <stop offset="100%" stop-color="#111111"/>
+        </linearGradient>
+        <!-- Torch body: copper-brass -->
+        <linearGradient id="g-torch" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%"   stop-color="#D4955A"/>
+          <stop offset="40%"  stop-color="#B87333"/>
+          <stop offset="100%" stop-color="#8B5E2A"/>
+        </linearGradient>
+        <!-- Regulator body: aluminum gray -->
+        <linearGradient id="g-reg" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%"   stop-color="#6A6A6A"/>
+          <stop offset="50%"  stop-color="#999"/>
+          <stop offset="100%" stop-color="#6A6A6A"/>
+        </linearGradient>
+        <filter id="shadow">
+          <feDropShadow dx="2" dy="3" stdDeviation="5" flood-opacity="0.25"/>
+        </filter>
+        <filter id="shadow-sm">
+          <feDropShadow dx="1" dy="2" stdDeviation="2" flood-opacity="0.2"/>
+        </filter>
+      </defs>
+
+      <!-- ── Background ── -->
+      <rect width="800" height="520" fill="#F8FAFC"/>
+      <rect x="0" y="420" width="800" height="100" fill="#E8EEF4" rx="0"/>
+      <!-- floor line -->
+      <line x1="60" y1="418" x2="740" y2="418" stroke="#C0C8D0" stroke-width="2"/>
+
+      <!-- ── ACETYLENE CYLINDER (left) — maroon-red, wider ── -->
+      <g id="g-acetylene" data-id="1">
+        <!-- Shadow -->
+        <rect x="82" y="222" width="80" height="193" rx="10" fill="rgba(0,0,0,0.2)"/>
+        <!-- Main body -->
+        <rect x="78" y="218" width="84" height="193" rx="10" fill="url(#g-c2h2)" filter="url(#shadow)"/>
+        <!-- Highlight stripe (left edge) -->
+        <rect x="82" y="230" width="8" height="175" rx="4" fill="rgba(255,180,140,0.25)"/>
+        <!-- Top shoulder ellipse -->
+        <ellipse cx="120" cy="218" rx="42" ry="13" fill="#A82000"/>
+        <ellipse cx="120" cy="216" rx="42" ry="9" fill="#CC2800"/>
+        <!-- Valve neck -->
+        <rect x="112" y="196" width="16" height="23" rx="4" fill="#881800"/>
+        <!-- Valve hand wheel (spokes) -->
+        <circle cx="120" cy="192" r="14" fill="none" stroke="#C0C0C0" stroke-width="3"/>
+        <line x1="120" y1="178" x2="120" y2="206" stroke="#C0C0C0" stroke-width="2.5"/>
+        <line x1="106" y1="192" x2="134" y2="192" stroke="#C0C0C0" stroke-width="2.5"/>
+        <circle cx="120" cy="192" r="5" fill="#888"/>
+        <!-- Label band -->
+        <rect x="82" y="278" width="76" height="44" rx="4" fill="rgba(0,0,0,0.3)"/>
+        <text x="120" y="297" text-anchor="middle" fill="#FFD0A0" font-size="10" font-weight="bold">C₂H₂</text>
+        <text x="120" y="312" text-anchor="middle" fill="#FFD0A0" font-size="8.5" font-weight="bold">ACETYLENE</text>
+        <!-- Safety fuse plug (bottom) -->
+        <circle cx="120" cy="398" r="8" fill="#A04010" stroke="#FFD700" stroke-width="1.5"/>
+        <text x="120" y="402" text-anchor="middle" fill="#FFD700" font-size="6" font-weight="bold">S</text>
+        <!-- Base ring -->
+        <rect x="73" y="406" width="94" height="12" rx="5" fill="#701000"/>
+      </g>
+
+      <!-- ── OXYGEN CYLINDER (right) — dark/black, taller, slimmer ── -->
+      <g id="g-oxygen" data-id="2">
+        <!-- Shadow -->
+        <rect x="642" y="192" width="76" height="218" rx="10" fill="rgba(0,0,0,0.25)"/>
+        <!-- Main body (taller, slightly slimmer) -->
+        <rect x="638" y="188" width="84" height="218" rx="10" fill="url(#g-o2)" filter="url(#shadow)"/>
+        <!-- Highlight stripe -->
+        <rect x="643" y="200" width="7" height="196" rx="3" fill="rgba(255,255,255,0.12)"/>
+        <!-- Top shoulder -->
+        <ellipse cx="680" cy="188" rx="42" ry="12" fill="#111"/>
+        <ellipse cx="680" cy="186" rx="42" ry="8" fill="#1A1A1A"/>
+        <!-- Protective cap (rounded top) -->
+        <rect x="662" y="168" width="36" height="22" rx="10" fill="#2D2D2D" stroke="#444" stroke-width="1.5"/>
+        <ellipse cx="680" cy="168" rx="18" ry="7" fill="#333"/>
+        <text x="680" y="183" text-anchor="middle" fill="#AAA" font-size="7" font-weight="bold">CAP</text>
+        <!-- Valve neck -->
+        <rect x="672" y="185" width="16" height="4" rx="2" fill="#222"/>
+        <!-- Label band -->
+        <rect x="642" y="268" width="76" height="44" rx="4" fill="rgba(255,255,255,0.08)"/>
+        <text x="680" y="287" text-anchor="middle" fill="#E0E0E0" font-size="10" font-weight="bold">O₂</text>
+        <text x="680" y="303" text-anchor="middle" fill="#E0E0E0" font-size="8.5" font-weight="bold">OXYGEN</text>
+        <!-- Horizontal ridges (typical on O2 cylinders) -->
+        <line x1="641" y1="245" x2="719" y2="245" stroke="rgba(255,255,255,0.15)" stroke-width="1.5"/>
+        <line x1="641" y1="370" x2="719" y2="370" stroke="rgba(255,255,255,0.15)" stroke-width="1.5"/>
+        <!-- Base ring -->
+        <rect x="633" y="400" width="94" height="12" rx="5" fill="#111"/>
+      </g>
+
+      <!-- ── REGULATOR — Acetylene (left, larger & more detailed) ── -->
+      <g id="g-reg-c2h2" data-id="3">
+        <!-- Regulator body -->
+        <rect x="95" y="155" width="52" height="64" rx="7" fill="url(#g-reg)" filter="url(#shadow-sm)"/>
+        <rect x="97" y="157" width="48" height="12" rx="4" fill="rgba(255,255,255,0.15)"/>
+        <!-- High pressure gauge (left) -->
+        <circle cx="110" cy="178" r="13" fill="#E8E8E8" stroke="#888" stroke-width="2"/>
+        <circle cx="110" cy="178" r="10" fill="white"/>
+        <!-- gauge face lines -->
+        <line x1="110" y1="168" x2="110" y2="172" stroke="#999" stroke-width="1"/>
+        <line x1="110" y1="184" x2="110" y2="188" stroke="#999" stroke-width="1"/>
+        <line x1="100" y1="178" x2="104" y2="178" stroke="#999" stroke-width="1"/>
+        <line x1="116" y1="178" x2="120" y2="178" stroke="#999" stroke-width="1"/>
+        <!-- gauge needle (red) -->
+        <line x1="110" y1="178" x2="113" y2="171" stroke="#CC2200" stroke-width="1.8"/>
+        <circle cx="110" cy="178" r="2" fill="#555"/>
+        <!-- Low pressure gauge (right) -->
+        <circle cx="132" cy="178" r="13" fill="#E8E8E8" stroke="#888" stroke-width="2"/>
+        <circle cx="132" cy="178" r="10" fill="white"/>
+        <line x1="132" y1="168" x2="132" y2="172" stroke="#999" stroke-width="1"/>
+        <line x1="132" y1="184" x2="132" y2="188" stroke="#999" stroke-width="1"/>
+        <line x1="122" y1="178" x2="126" y2="178" stroke="#999" stroke-width="1"/>
+        <line x1="138" y1="178" x2="142" y2="178" stroke="#999" stroke-width="1"/>
+        <line x1="132" y1="178" x2="135" y2="171" stroke="#1F4E79" stroke-width="1.8"/>
+        <circle cx="132" cy="178" r="2" fill="#555"/>
+        <!-- Adjustment screw -->
+        <rect x="109" y="206" width="24" height="11" rx="4" fill="#555"/>
+        <line x1="114" y1="209" x2="130" y2="209" stroke="#888" stroke-width="1"/>
+        <text x="121" y="214" text-anchor="middle" fill="#CCC" font-size="7">▼</text>
+        <!-- Connect to cylinder valve -->
+        <rect x="115" y="218" width="12" height="8" rx="3" fill="#777"/>
+      </g>
+
+      <!-- ── REGULATOR — Oxygen (right, same style but positioned differently) ── -->
+      <g id="g-reg-o2" data-id="3">
+        <rect x="653" y="135" width="52" height="64" rx="7" fill="url(#g-reg)" filter="url(#shadow-sm)"/>
+        <rect x="655" y="137" width="48" height="12" rx="4" fill="rgba(255,255,255,0.15)"/>
+        <!-- High pressure gauge (left) -->
+        <circle cx="668" cy="158" r="13" fill="#E8E8E8" stroke="#888" stroke-width="2"/>
+        <circle cx="668" cy="158" r="10" fill="white"/>
+        <line x1="668" y1="148" x2="668" y2="152" stroke="#999" stroke-width="1"/>
+        <line x1="668" y1="164" x2="668" y2="168" stroke="#999" stroke-width="1"/>
+        <line x1="658" y1="158" x2="662" y2="158" stroke="#999" stroke-width="1"/>
+        <line x1="674" y1="158" x2="678" y2="158" stroke="#999" stroke-width="1"/>
+        <line x1="668" y1="158" x2="671" y2="151" stroke="#CC2200" stroke-width="1.8"/>
+        <circle cx="668" cy="158" r="2" fill="#555"/>
+        <!-- Low pressure gauge (right) -->
+        <circle cx="690" cy="158" r="13" fill="#E8E8E8" stroke="#888" stroke-width="2"/>
+        <circle cx="690" cy="158" r="10" fill="white"/>
+        <line x1="690" y1="148" x2="690" y2="152" stroke="#999" stroke-width="1"/>
+        <line x1="690" y1="164" x2="690" y2="168" stroke="#999" stroke-width="1"/>
+        <line x1="680" y1="158" x2="684" y2="158" stroke="#999" stroke-width="1"/>
+        <line x1="696" y1="158" x2="700" y2="158" stroke="#999" stroke-width="1"/>
+        <line x1="690" y1="158" x2="693" y2="151" stroke="#1F4E79" stroke-width="1.8"/>
+        <circle cx="690" cy="158" r="2" fill="#555"/>
+        <!-- Adjustment screw -->
+        <rect x="667" y="186" width="24" height="11" rx="4" fill="#555"/>
+        <line x1="672" y1="189" x2="688" y2="189" stroke="#888" stroke-width="1"/>
+        <text x="679" y="194" text-anchor="middle" fill="#CCC" font-size="7">▼</text>
+        <!-- Connect to cylinder valve -->
+        <rect x="673" y="198" width="12" height="8" rx="3" fill="#777"/>
+      </g>
+
+      <!-- ── HOSES (updated to match new regulator positions) ── -->
+      <!-- Acetylene hose: red/orange — exits bottom of left regulator, arcs to check valve -->
+      <path id="hose-c2h2"
+        d="M 121 220 C 130 250, 200 255, 270 238 C 292 232, 302 228, 310 224"
+        stroke="#C55A11" stroke-width="8" fill="none" stroke-linecap="round" opacity=".9"/>
+      <!-- Acetylene hose shadow -->
+      <path d="M 121 222 C 130 252, 200 257, 270 240 C 292 234, 302 230, 310 226"
+        stroke="rgba(0,0,0,0.2)" stroke-width="8" fill="none" stroke-linecap="round"/>
+      <!-- Oxygen hose: blue/dark — exits bottom of right regulator, arcs left to check valve -->
+      <path id="hose-o2"
+        d="M 679 200 C 668 230, 600 242, 530 234 C 506 230, 488 228, 476 224"
+        stroke="#2E75B6" stroke-width="8" fill="none" stroke-linecap="round" opacity=".9"/>
+      <!-- Oxygen hose shadow -->
+      <path d="M 679 202 C 668 232, 600 244, 530 236 C 506 232, 488 230, 476 226"
+        stroke="rgba(0,0,0,0.2)" stroke-width="8" fill="none" stroke-linecap="round"/>
+
+      <!-- ── FLOW ANIMATION LINES (overlaid on hoses) ── -->
+      <path class="flow-line-c2h2"
+        d="M 121 220 C 130 250, 200 255, 270 238 C 292 232, 302 228, 310 224"/>
+      <path class="flow-line-o2"
+        d="M 679 200 C 668 230, 600 242, 530 234 C 506 230, 488 228, 476 224"/>
+      <!-- Hose inside torch -->
+      <path class="flow-line-c2h2" d="M 310 224 C 325 248, 338 268, 348 285" stroke-width="3"/>
+      <path class="flow-line-o2"   d="M 476 224 C 464 248, 452 268, 442 285" stroke-width="3"/>
+
+      <!-- ── CHECK VALVES (วาล์วกันไฟลย้อน) ── -->
+      <g id="g-check-valve" data-id="5">
+        <!-- C2H2 check valve — hexagonal body -->
+        <polygon points="300,214 316,214 324,224 316,234 300,234 292,224"
+          fill="#5A3010" stroke="#C55A11" stroke-width="1.8"/>
+        <text x="308" y="228" text-anchor="middle" fill="white" font-size="7" font-weight="bold">CV</text>
+        <!-- O2 check valve -->
+        <polygon points="468,214 484,214 492,224 484,234 468,234 460,224"
+          fill="#0A2545" stroke="#2E75B6" stroke-width="1.8"/>
+        <text x="476" y="228" text-anchor="middle" fill="white" font-size="7" font-weight="bold">CV</text>
+      </g>
+
+      <!-- ── TORCH BODY (copper-brass, realistic shape) ── -->
+      <g id="g-torch" data-id="6">
+        <!-- Hose connectors to torch body -->
+        <path d="M 310 220 C 335 240, 340 268, 348 285" stroke="#C55A11" stroke-width="7" fill="none" stroke-linecap="round"/>
+        <path d="M 470 220 C 455 240, 448 268, 442 285" stroke="#2E75B6" stroke-width="7" fill="none" stroke-linecap="round"/>
+        <!-- Torch handle (darker section, like rubber grip) -->
+        <path d="M 295 286 Q 340 272 380 278 L 378 310 Q 338 304 293 316 Z"
+              fill="#374151" stroke="#1F2937" stroke-width="1.5" filter="url(#shadow)"/>
+        <!-- Handle grip rings -->
+        <line x1="318" y1="280" x2="316" y2="313" stroke="#555" stroke-width="2"/>
+        <line x1="335" y1="277" x2="332" y2="310" stroke="#555" stroke-width="2"/>
+        <line x1="352" y1="276" x2="350" y2="308" stroke="#555" stroke-width="2"/>
+        <!-- Mixing body (copper-brass, wider section) -->
+        <path d="M 378 273 Q 445 265 510 278 L 508 320 Q 443 308 376 314 Z"
+              fill="url(#g-torch)" stroke="#7A4A1E" stroke-width="1.5" filter="url(#shadow)"/>
+        <!-- Highlight on mixing body -->
+        <path d="M 382 277 Q 445 271 506 282" fill="none" stroke="rgba(255,210,130,0.4)" stroke-width="3" stroke-linecap="round"/>
+        <!-- Valve controls (acetylene + oxygen valves on body) -->
+        <circle cx="405" cy="278" r="7" fill="#555" stroke="#888" stroke-width="1.5"/>
+        <circle cx="405" cy="278" r="4" fill="#333"/>
+        <text x="405" y="268" text-anchor="middle" fill="#C55A11" font-size="7.5" font-weight="bold">A</text>
+        <circle cx="450" cy="273" r="7" fill="#444" stroke="#888" stroke-width="1.5"/>
+        <circle cx="450" cy="273" r="4" fill="#222"/>
+        <text x="450" y="263" text-anchor="middle" fill="#2E75B6" font-size="7.5" font-weight="bold">O</text>
+        <!-- Label -->
+        <text x="480" y="297" text-anchor="middle" fill="rgba(255,190,110,0.7)" font-size="8" font-weight="bold">MIXING CHAMBER</text>
+      </g>
+
+      <!-- ── WELDING TIP (copper nozzle + flame) ── -->
+      <g id="g-tip" data-id="7">
+        <!-- Tip adapter (copper, tapered) -->
+        <path d="M 508 280 L 548 286 L 570 292 L 570 308 L 548 314 L 508 318 Z"
+              fill="#C87E3B" stroke="#7A4A1E" stroke-width="1.5" filter="url(#shadow-sm)"/>
+        <!-- Highlight on tip -->
+        <path d="M 510 282 L 548 288 L 568 293" fill="none" stroke="rgba(255,210,130,0.4)" stroke-width="2" stroke-linecap="round"/>
+        <!-- Nozzle end (gray metal ring) -->
+        <rect x="566" y="290" width="14" height="20" rx="3" fill="#9CA3AF" stroke="#6B7280" stroke-width="1.5"/>
+        <!-- Nozzle bore -->
+        <rect x="572" y="294" width="6" height="12" rx="2" fill="#1F2937"/>
+        <!-- ── Flame (realistic multi-layer) ── -->
+        <!-- Outer flame envelope (orange glow) -->
+        <ellipse cx="617" cy="300" rx="36" ry="14" fill="#FF5200" opacity="0.28"/>
+        <!-- Mid flame (yellow zone) -->
+        <ellipse cx="606" cy="300" rx="26" ry="10" fill="#FFB300" opacity="0.45"/>
+        <!-- Inner cone (blue-white) -->
+        <path d="M 580 295 C 595 292, 607 296, 614 300 C 607 304, 595 308, 580 305 Z"
+              fill="#BFDBFE" opacity="0.9"/>
+        <!-- Bright core -->
+        <path d="M 581 297 C 594 295, 604 298, 610 300 C 604 302, 594 305, 581 303 Z"
+              fill="#EFF6FF" opacity="0.95"/>
+        <!-- Hottest tip -->
+        <circle cx="614" cy="300" r="3" fill="white" opacity="0.95"/>
+        <!-- Outer ambient glow -->
+        <ellipse cx="618" cy="300" rx="40" ry="18" fill="rgba(249,115,22,0.1)"/>
+      </g>
+
+      <!-- ── SAFETY EQUIPMENT ── -->
+      <g id="g-safety" data-id="8">
+        <!-- Goggles (แว่นตาเชื่อมแก๊ส) — dark frame, green-tinted lenses -->
+        <rect x="45" y="58" width="82" height="44" rx="10" fill="#1A1A1A" filter="url(#shadow)"/>
+        <rect x="47" y="60" width="78" height="40" rx="9" fill="#2A2A2A"/>
+        <!-- Left lens -->
+        <circle cx="70" cy="80" r="17" fill="#0D3020" stroke="#444" stroke-width="2"/>
+        <circle cx="70" cy="80" r="14" fill="#1A4A2E" opacity="0.9"/>
+        <ellipse cx="65" cy="74" rx="5" ry="4" fill="rgba(255,255,255,0.12)"/>
+        <!-- Right lens -->
+        <circle cx="100" cy="80" r="17" fill="#0D3020" stroke="#444" stroke-width="2"/>
+        <circle cx="100" cy="80" r="14" fill="#1A4A2E" opacity="0.9"/>
+        <ellipse cx="95" cy="74" rx="5" ry="4" fill="rgba(255,255,255,0.12)"/>
+        <!-- Nose bridge -->
+        <path d="M 86 80 C 86 77, 84 77, 84 80" fill="none" stroke="#555" stroke-width="2.5"/>
+        <!-- Head strap tabs -->
+        <rect x="45" y="72" width="8" height="16" rx="3" fill="#333"/>
+        <rect x="119" y="72" width="8" height="16" rx="3" fill="#333"/>
+        <text x="86" y="120" text-anchor="middle" fill="#555" font-size="9" font-weight="bold">แว่นตาเชื่อมแก๊ส</text>
+
+        <!-- Spark lighter (อุปกรณ์จุดไฟ) -->
+        <g transform="translate(688, 55)">
+          <!-- Handle -->
+          <rect x="-6" y="15" width="12" height="38" rx="5" fill="#888" stroke="#666" stroke-width="1" filter="url(#shadow-sm)"/>
+          <rect x="-4" y="17" width="3" height="34" rx="2" fill="rgba(255,255,255,0.2)"/>
+          <!-- Flint cup (top) -->
+          <path d="M -10,15 L 10,15 L 8,5 L -8,5 Z" fill="#666" stroke="#555" stroke-width="1"/>
+          <!-- Spark tines (two steel prongs) -->
+          <line x1="-6" y1="5" x2="-9" y2="-12" stroke="#AAA" stroke-width="2.5" stroke-linecap="round"/>
+          <line x1="6" y1="5" x2="9" y2="-12" stroke="#AAA" stroke-width="2.5" stroke-linecap="round"/>
+          <!-- Spark flash -->
+          <circle cx="0" cy="-14" r="4" fill="#FFD700" opacity="0.7"/>
+          <line x1="0" y1="-10" x2="3" y2="-18" stroke="#FFD700" stroke-width="1.5"/>
+          <line x1="0" y1="-10" x2="-3" y2="-18" stroke="#FF8C00" stroke-width="1.5"/>
+        </g>
+        <text x="692" y="148" text-anchor="middle" fill="#555" font-size="9" font-weight="bold">อุปกรณ์จุดไฟ</text>
+
+        <!-- Tip cleaner (อุปกรณ์ทำความสะอาดหัวทิพ) -->
+        <g transform="translate(745, 65)">
+          <!-- Handle body -->
+          <rect x="-12" y="-4" width="24" height="40" rx="5" fill="#C8A060" stroke="#A07030" stroke-width="1.5" filter="url(#shadow-sm)"/>
+          <rect x="-10" y="-2" width="5" height="36" rx="3" fill="rgba(255,255,255,0.25)"/>
+          <!-- Cleaning rods/wires fanned out at top -->
+          <line x1="-8" y1="-4" x2="-14" y2="-22" stroke="#AAA" stroke-width="1.2"/>
+          <line x1="-4" y1="-4" x2="-6"  y2="-24" stroke="#AAA" stroke-width="1.2"/>
+          <line x1="0"  y1="-4" x2="0"   y2="-25" stroke="#AAA" stroke-width="1.2"/>
+          <line x1="4"  y1="-4" x2="6"   y2="-24" stroke="#AAA" stroke-width="1.2"/>
+          <line x1="8"  y1="-4" x2="14"  y2="-22" stroke="#AAA" stroke-width="1.2"/>
+        </g>
+        <text x="745" y="132" text-anchor="middle" fill="#555" font-size="9" font-weight="bold">ทำความสะอาดหัวทิพ</text>
+      </g>
+
+      <!-- ── QUIZ DROP ZONES (shown in quiz mode) ── -->
+      <g id="drop-zones" style="display:none">
+        <rect class="drop-zone" id="dz-1" data-id="1" x="74" y="210" width="94" height="210" rx="10" fill="rgba(46,117,182,.05)" stroke="#2E75B6" stroke-width="2" stroke-dasharray="6 3"/>
+        <rect class="drop-zone" id="dz-2" data-id="2" x="630" y="182" width="98" height="228" rx="10" fill="rgba(46,117,182,.05)" stroke="#2E75B6" stroke-width="2" stroke-dasharray="6 3"/>
+        <rect class="drop-zone" id="dz-3" data-id="3" x="90" y="148" width="66" height="78" rx="6" fill="rgba(46,117,182,.05)" stroke="#2E75B6" stroke-width="2" stroke-dasharray="6 3"/>
+        <rect class="drop-zone" id="dz-5" data-id="5" x="290" y="208" width="220" height="36" rx="6" fill="rgba(46,117,182,.05)" stroke="#2E75B6" stroke-width="2" stroke-dasharray="6 3"/>
+        <rect class="drop-zone" id="dz-6" data-id="6" x="284" y="260" width="234" height="62" rx="8" fill="rgba(46,117,182,.05)" stroke="#2E75B6" stroke-width="2" stroke-dasharray="6 3"/>
+        <rect class="drop-zone" id="dz-7" data-id="7" x="492" y="278" width="140" height="50" rx="6" fill="rgba(46,117,182,.05)" stroke="#2E75B6" stroke-width="2" stroke-dasharray="6 3"/>
+        <rect class="drop-zone" id="dz-8" data-id="8" x="42" y="50" width="290" height="100" rx="8" fill="rgba(46,117,182,.05)" stroke="#2E75B6" stroke-width="2" stroke-dasharray="6 3"/>
+      </g>
+
+      <!-- ── HOTSPOTS (shown in explore mode) ── -->
+      <g id="hotspots">
+        <!-- 1: Acetylene Tank -->
+        <g class="hotspot-group" data-id="1" onclick="showInfo(1)" onmouseenter="showTip(event,'ถังแก๊สอะเซทิลีน')" onmouseleave="hideTip()">
+          <circle class="hotspot-pulse" cx="120" cy="310" r="12" fill="#C55A11" opacity="0.4"/>
+          <circle class="hotspot-inner" cx="120" cy="310" r="10" fill="#C55A11" stroke="white" stroke-width="2"/>
+          <text x="120" y="314" text-anchor="middle" fill="white" font-size="10" font-weight="bold" pointer-events="none">1</text>
+        </g>
+        <!-- 2: Oxygen Tank -->
+        <g class="hotspot-group" data-id="2" onclick="showInfo(2)" onmouseenter="showTip(event,'ถังแก๊สออกซิเจน')" onmouseleave="hideTip()">
+          <circle class="hotspot-pulse" cx="680" cy="305" r="12" fill="#1F4E79" opacity="0.4"/>
+          <circle class="hotspot-inner" cx="680" cy="305" r="10" fill="#1F4E79" stroke="white" stroke-width="2"/>
+          <text x="680" y="309" text-anchor="middle" fill="white" font-size="10" font-weight="bold" pointer-events="none">2</text>
+        </g>
+        <!-- 3: Regulators -->
+        <g class="hotspot-group" data-id="3" onclick="showInfo(3)" onmouseenter="showTip(event,'เกจวัดความดัน')" onmouseleave="hideTip()">
+          <circle class="hotspot-pulse" cx="120" cy="195" r="12" fill="#555" opacity="0.4"/>
+          <circle class="hotspot-inner" cx="120" cy="195" r="10" fill="#555" stroke="white" stroke-width="2"/>
+          <text x="120" y="199" text-anchor="middle" fill="white" font-size="10" font-weight="bold" pointer-events="none">3</text>
+        </g>
+        <!-- 4: Hoses -->
+        <g class="hotspot-group" data-id="4" onclick="showInfo(4)" onmouseenter="showTip(event,'สายเชื่อม')" onmouseleave="hideTip()">
+          <circle class="hotspot-pulse" cx="210" cy="248" r="12" fill="#A03000" opacity="0.4"/>
+          <circle class="hotspot-inner" cx="210" cy="248" r="10" fill="#A03000" stroke="white" stroke-width="2"/>
+          <text x="220" y="144" text-anchor="middle" fill="white" font-size="10" font-weight="bold" pointer-events="none">4</text>
+        </g>
+        <!-- 5: Check Valve -->
+        <g class="hotspot-group" data-id="5" onclick="showInfo(5)" onmouseenter="showTip(event,'วาลวกันแก๊สไหลย้อน')" onmouseleave="hideTip()">
+          <circle class="hotspot-pulse" cx="390" cy="224" r="12" fill="#4A1A05" opacity="0.4"/>
+          <circle class="hotspot-inner" cx="390" cy="224" r="10" fill="#4A1A05" stroke="white" stroke-width="2"/>
+          <text x="390" y="228" text-anchor="middle" fill="white" font-size="10" font-weight="bold" pointer-events="none">5</text>
+        </g>
+        <!-- 6: Torch -->
+        <g class="hotspot-group" data-id="6" onclick="showInfo(6)" onmouseenter="showTip(event,'หัวเชื่อม (Torch)')" onmouseleave="hideTip()">
+          <circle class="hotspot-pulse" cx="393" cy="326" r="12" fill="#606060" opacity="0.4"/>
+          <circle class="hotspot-inner" cx="393" cy="326" r="10" fill="#606060" stroke="white" stroke-width="2"/>
+          <text x="393" y="330" text-anchor="middle" fill="white" font-size="10" font-weight="bold" pointer-events="none">6</text>
+        </g>
+        <!-- 7: Tip -->
+        <g class="hotspot-group" data-id="7" onclick="showInfo(7)" onmouseenter="showTip(event,'หัวทิพเชื่อม (Tip)')" onmouseleave="hideTip()">
+          <circle class="hotspot-pulse" cx="560" cy="302" r="12" fill="#808080" opacity="0.4"/>
+          <circle class="hotspot-inner" cx="560" cy="302" r="10" fill="#808080" stroke="white" stroke-width="2"/>
+          <text x="560" y="306" text-anchor="middle" fill="white" font-size="10" font-weight="bold" pointer-events="none">7</text>
+        </g>
+        <!-- 8: Safety -->
+        <g class="hotspot-group" data-id="8" onclick="showInfo(8)" onmouseenter="showTip(event,'อุปกรณ์ความปลอดภัย')" onmouseleave="hideTip()">
+          <circle class="hotspot-pulse" cx="85" cy="80" r="12" fill="#222" opacity="0.4"/>
+          <circle class="hotspot-inner" cx="85" cy="80" r="10" fill="#222" stroke="white" stroke-width="2"/>
+          <text x="85" y="84" text-anchor="middle" fill="white" font-size="10" font-weight="bold" pointer-events="none">8</text>
+        </g>
+      </g>
+
+      <!-- ── COMPONENT LABELS (always visible) ── -->
+      <g id="component-labels" font-family="sans-serif">
+        <text x="120" y="430" text-anchor="middle" fill="#666" font-size="9">ถัง C₂H₂</text>
+        <text x="680" y="430" text-anchor="middle" fill="#666" font-size="9">ถัง O₂</text>
+        <text x="393" y="345" text-anchor="middle" fill="#666" font-size="9">หัวเชื่อม</text>
+        <text x="595" y="330" text-anchor="middle" fill="#666" font-size="9">หัวทิพ+เปลวไฟ</text>
+      </g>
+    </svg>
+  </div><!-- /diagram-zone -->
+
+  <!-- INFO PANEL (explore mode) -->
+  <div class="info-panel" id="info-panel">
+    <div id="info-content">
+      <div class="info-placeholder">
+        <span class="ph-icon">👆</span>
+        <p><strong>คลิกวงกลมตัวเลข</strong>บนแผนภาพเพื่อดูรายละเอียดอุปกรณ์แต่ละชิ้น</p>
+        <p style="font-size:11px;color:#bbb">มีอุปกรณ์ทั้งหมด <strong>8 ชิ้น</strong> ให้สำรวจ</p>
+      </div>
+    </div>
+    <div class="info-nav" id="info-nav" style="display:none">
+      <button onclick="prevInfo()">← ก่อนหน้า</button>
+      <div class="dot-nav" id="dot-nav"></div>
+      <button onclick="nextInfo()">ถัดไป →</button>
+    </div>
+  </div>
+
+  <!-- QUIZ PANEL -->
+  <div class="quiz-panel hidden" id="quiz-panel">
+    <div class="quiz-header">
+      <h3>🏷️ ทดสอบ: ลากชื่ออุปกรณ์ไปวางในตำแหน่งที่ถูกต้อง</h3>
+      <p>เลือกชื่ออุปกรณ์จากด้านล่าง แล้วลากไปวางบนกรอบประในแผนภาพ</p>
+    </div>
+    <div class="quiz-score">
+      <span>คะแนน: <span class="score-num" id="quiz-score-display">0</span> / <span id="quiz-total">6</span></span>
+      <button class="quiz-reset-btn" onclick="resetQuiz()">🔄 เริ่มใหม่</button>
+    </div>
+    <div class="quiz-labels" id="quiz-labels-container"></div>
+    <div style="padding:10px 14px;font-size:11px;color:#888;border-bottom:1px solid #eee">
+      💡 เคล็ดลับ: กรอบประในแผนภาพจะเปลี่ยนสีเมื่อคุณลากเมาส์ไปใกล้
+    </div>
+    <div style="flex:1;overflow-y:auto;padding:12px 14px">
+      <div id="quiz-result-list"></div>
+    </div>
+  </div>
+
+</div><!-- /main-content -->
+
+<!-- Tooltip -->
+<div class="tooltip" id="tooltip"></div>
+
+<!-- Complete Modal -->
+<div class="modal-overlay" id="modal">
+  <div class="modal-box">
+    <div class="modal-icon" id="modal-icon">🎉</div>
+    <h2 id="modal-title">ยอดเยี่ยม!</h2>
+    <div class="modal-score" id="modal-score">6/6</div>
+    <p id="modal-msg">คุณจำชื่ออุปกรณ์ OAW ได้ครบถ้วน</p>
+    <div class="modal-btns">
+      <button class="btn-retry" onclick="resetQuiz();closeModal()">🔄 ลองอีกครั้ง</button>
+      <button class="btn-next" onclick="goToM2()">ไปโมดูล M2 →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ═══════════════════════════════════════════════
+   DATA — Equipment Info
+═══════════════════════════════════════════════ */
+const EQUIPMENT = {
+  1:{
+    icon:'🟠',name:'ถังแก๊สอะเซทิลีน',en:'Acetylene Cylinder',
+    func:'เก็บแก๊ส C₂H₂ ที่ใช้เป็นเชื้อเพลิง บรรจุที่ความดัน 220–225 psi มีสารอะซิโตน (Acetone) และวัสดุรูพรุนดูดซับแก๊สเพื่อความปลอดภัย',
+    spec:'สีถัง: เหลืองหรือส้มตามมาตรฐาน / มีปลั๊กนิรภัย (Safety Fuse Plug) ที่หัวและก้นถัง',
+    safety:'ห้ามใช้ความดันเกิน 15 psi / ต้องตั้งตรงเสมอ ห้ามนอนราบ / หลีกเลี่ยงความร้อนสูงและประกายไฟ'
+  },
+  2:{
+    icon:'🔵',name:'ถังแก๊สออกซิเจน',en:'Oxygen Cylinder',
+    func:'เก็บแก๊ส O₂ ที่ใช้ช่วยให้เกิดการเผาไหม้ อัดที่ความดันสูงสุด 2,200 psi ที่อุณหภูมิ 20°C วาลวทำจากทองเหลืองทนความดันสูง',
+    spec:'สีถัง: ดำหรือเขียว (ตามมาตรฐาน) / มีหมวกครอบวาลว (Protective Cap) ป้องกันขณะเคลื่อนย้าย',
+    safety:'⚠️ ห้ามใช้ความดันใช้งาน (Working Pressure) เกิน 25 psi (~1.75 kgf/cm²) สำหรับงาน OAW / ความดันในถัง ~2,200 psi — ห้ามเปิดวาลวอย่างรวดเร็ว เสี่ยง Adiabatic Ignition / ห้ามสัมผัสกับน้ำมัน จาระบี หรือสารไฮโดรคาร์บอนทุกชนิด (O₂ + น้ำมัน = ติดไฟได้ทันที) / ต้องใส่หมวกครอบวาลวทุกครั้งที่เคลื่อนย้าย'
+  },
+  3:{
+    icon:'⚙️',name:'เกจวัดความดัน (Pressure Regulator)',en:'Pressure Regulator',
+    func:'ลดและควบคุมความดันแก๊สจากถังให้เหมาะสมกับการใช้งาน มีเกจ 2 ตัว: เกจสูง (วัดในถัง) และเกจต่ำ (วัดความดันขาออก)',
+    spec:'เกจต่ำ C₂H₂: ปรับ 1–15 psi / เกจต่ำ O₂: ปรับ 1–25 psi / ปรับด้วยสกรูปรับความดัน (Adjusting Screw)',
+    safety:'ตรวจสอบรอยรั่วทุกครั้งก่อนใช้ / ห้ามใช้ C₂H₂ เกิน 15 psi เด็ดขาด (เสี่ยงระเบิด)'
+  },
+  4:{
+    icon:'〰️',name:'สายเชื่อม (Welding Hose)',en:'Welding Hose',
+    func:'ลำเลียงแก๊สจากเกจวัดความดันไปยังหัวเชื่อม มี 2 เส้น: เส้นสีแดง (C₂H₂) และเส้นสีน้ำเงิน/เขียว (O₂)',
+    spec:'ขนาดเส้นผ่านศูนย์กลางรู: 3/16″, 1/4″, 5/16″, 3/8″ / ข้อต่อ C₂H₂ เป็นเกลียวซ้าย (มีรองบาก) / O₂ เป็นเกลียวขวา',
+    safety:'สายยาวขึ้น → ต้องปรับความดันเกจเพิ่ม เช่น สาย 25 ฟุต ต้องเพิ่มความดัน 2.25 psi / ตรวจรอยรั่วก่อนใช้งาน'
+  },
+  5:{
+    icon:'🛡️',name:'วาลวกันแก๊สไหลย้อน',en:'Check Valve / Flashback Arrestor',
+    func:'ป้องกันแก๊สไหลย้อนกลับเข้าสายเชื่อม ใช้ระบบลูกบอล+สปริงปิดกั้นเมื่อตรวจพบการไหลย้อน ติดตั้งที่ดามหัวเชื่อม',
+    spec:'ทำงานอัตโนมัติ: แก๊สไหลปกติ → ดันลูกบอลผ่าน / แก๊สไหลย้อน → สปริงดันลูกบอลปิด',
+    safety:'ตรวจสภาพก่อนใช้งานทุกครั้ง / เป็นอุปกรณ์ความปลอดภัยสำคัญ ถ้าชำรุดต้องเปลี่ยนทันที'
+  },
+  6:{
+    icon:'🔦',name:'หัวเชื่อม (Welding Torch)',en:'Welding Torch',
+    func:'ผสมแก๊ส C₂H₂ และ O₂ ในห้องผสม (Mixing Chamber) ก่อนส่งไปยังหัวทิพเชื่อม มี 2 แบบ: Injector type และ Equal Pressure type',
+    spec:'แบบ Injector: ใช้กับแก๊ส C₂H₂ จากเครื่องกำเนิดแก๊ส (ความดันต่ำ) / แบบ Equal Pressure: ใช้กับถังสำเร็จ',
+    safety:'ทำความสะอาดรูผสมแก๊สสม่ำเสมอ / ตรวจสอบการรั่วของข้อต่อและซีลก่อนใช้งาน'
+  },
+  7:{
+    icon:'💥',name:'หัวทิพเชื่อม (Welding Tip)',en:'Welding Tip',
+    func:'กำหนดทิศทาง ขนาด และปริมาณของเปลวไฟ หัวทิพแต่ละขนาดเหมาะกับความหนาของงานที่ต่างกัน',
+    spec:'แบบชิ้นเดียว (One-piece) และแบบแยกชิ้น (Two-piece) / ขนาดทิพ → ขนาดงาน: ทิพเล็ก=งานบาง, ทิพใหญ่=งานหนา',
+    safety:'ทำความสะอาดรูหัวทิพด้วย Tip Cleaner เท่านั้น ห้ามใช้ลวดหรือสิ่งอื่นที่ทำให้รูขยายใหญ่'
+  },
+  8:{
+    icon:'🥽',name:'อุปกรณ์ความปลอดภัย',en:'Safety Equipment',
+    func:'ป้องกันอันตรายจากแสง UV/IR และประกายไฟ ประกอบด้วย: แว่นตา Shade #4–5, ไฟแก๊ส (Friction Lighter), ถุงมือหนัง',
+    spec:'แว่นตา OAW Shade #4 สำหรับงานเบา / Shade #5 สำหรับงานหนัก / ไฟแก๊สแบบ Friction ไม่มีไฟเปิดเผย',
+    safety:'ห้ามใช้ไม้ขีดหรือไฟแช็กจุดเปลว เด็ดขาด / ต้องสวมแว่นตาก่อนจุดเปลวเสมอ'
+  }
+};
+
+/* Quiz label set (6 จาก 8) */
+const QUIZ_ITEMS = [1,2,3,5,6,7];
+const QUIZ_LABELS_TH = {
+  1:'ถังแก๊สอะเซทิลีน',
+  2:'ถังแก๊สออกซิเจน',
+  3:'เกจวัดความดัน',
+  5:'วาลวกันแก๊สไหลย้อน',
+  6:'หัวเชื่อม (Torch)',
+  7:'หัวทิพเชื่อม (Tip)'
+};
+
+/* ═══════════════════════════════════════════════
+   STATE
+═══════════════════════════════════════════════ */
+let mode = 'explore';
+let activeInfo = 0;
+let explored = new Set();
+let flowPlaying = false;
+let quizScore = 0;
+let quizCorrect = new Set();
+let dragItem = null;
+let dragLabel = null;
+
+/* ═══════════════════════════════════════════════
+   EXPLORE MODE — Info Panel
+═══════════════════════════════════════════════ */
+function showInfo(id) {
+  if (mode !== 'explore') return;
+  activeInfo = id;
+  explored.add(id);
+  updateProgress();
+
+  // Highlight hotspot
+  document.querySelectorAll('.hotspot-group').forEach(g => {
+    g.classList.toggle('active', parseInt(g.dataset.id) === id);
+  });
+
+  const eq = EQUIPMENT[id];
+  const panel = document.getElementById('info-content');
+  panel.innerHTML = `
+    <div class="info-header">
+      <span class="info-icon">${eq.icon}</span>
+      <div class="info-name">${eq.name}</div>
+      <div class="info-en">${eq.en}</div>
+    </div>
+    <div class="info-body">
+      <div class="info-section">
+        <h4>📌 หน้าที่และการทำงาน</h4>
+        <p>${eq.func}</p>
+      </div>
+      <div class="info-section">
+        <h4>📐 ข้อมูลจำเพาะ</h4>
+        <p>${eq.spec}</p>
+      </div>
+      <div class="info-section">
+        <div class="safety-box">
+          <strong>⚠️ ข้อควรระวัง / Safety</strong>
+          ${eq.safety}
+        </div>
+      </div>
+    </div>`;
+
+  // Show nav
+  const nav = document.getElementById('info-nav');
+  nav.style.display = 'flex';
+  buildDotNav();
+}
+
+function buildDotNav() {
+  const cont = document.getElementById('dot-nav');
+  cont.innerHTML = '';
+  for (let i=1; i<=8; i++) {
+    const d = document.createElement('div');
+    d.className = 'dot' + (i === activeInfo ? ' active' : '');
+    d.onclick = () => showInfo(i);
+    cont.appendChild(d);
+  }
+}
+
+function prevInfo() {
+  const next = activeInfo > 1 ? activeInfo-1 : 8;
+  showInfo(next);
+}
+function nextInfo() {
+  const next = activeInfo < 8 ? activeInfo+1 : 1;
+  showInfo(next);
+}
+
+/* ═══════════════════════════════════════════════
+   PROGRESS
+═══════════════════════════════════════════════ */
+function updateProgress() {
+  const pct = (explored.size / 8) * 100;
+  document.getElementById('prog-fill').style.width = pct + '%';
+  if (mode === 'explore') {
+    document.getElementById('prog-label').textContent =
+      `โหมดสำรวจ: เรียนรู้แล้ว ${explored.size}/8 ชิ้น` +
+      (explored.size === 8 ? ' ✅ ครบแล้ว!' : '');
+  }
+}
+
+/* ═══════════════════════════════════════════════
+   MODE SWITCH
+═══════════════════════════════════════════════ */
+function setMode(m) {
+  mode = m;
+  document.getElementById('btn-explore').classList.toggle('active', m==='explore');
+  document.getElementById('btn-quiz').classList.toggle('active', m==='quiz');
+
+  const hotspots = document.getElementById('hotspots');
+  const dropZones = document.getElementById('drop-zones');
+  const infoPanel = document.getElementById('info-panel');
+  const quizPanel = document.getElementById('quiz-panel');
+
+  if (m === 'explore') {
+    hotspots.style.display = '';
+    dropZones.style.display = 'none';
+    infoPanel.classList.remove('hidden');
+    quizPanel.classList.add('hidden');
+    document.getElementById('prog-label').textContent =
+      `โหมดสำรวจ: เรียนรู้แล้ว ${explored.size}/8 ชิ้น`;
+  } else {
+    hotspots.style.display = 'none';
+    dropZones.style.display = '';
+    infoPanel.classList.add('hidden');
+    quizPanel.classList.remove('hidden');
+    initQuiz();
+    document.getElementById('prog-label').textContent =
+      `โหมดทดสอบ: ตอบถูก ${quizScore}/${QUIZ_ITEMS.length} ข้อ`;
+  }
+}
+
+/* ═══════════════════════════════════════════════
+   FLOW ANIMATION
+═══════════════════════════════════════════════ */
+function toggleFlow() {
+  flowPlaying = !flowPlaying;
+  const svg = document.getElementById('oaw-svg');
+  const btn = document.getElementById('flow-btn');
+  svg.classList.toggle('flow-active', flowPlaying);
+  btn.textContent = flowPlaying ? '⏸ หยุดการไหล' : '▶ แสดงการไหลของแก๊ส';
+  btn.classList.toggle('playing', flowPlaying);
+}
+
+/* ═══════════════════════════════════════════════
+   QUIZ — Drag & Drop
+═══════════════════════════════════════════════ */
+function initQuiz() {
+  quizScore = 0;
+  quizCorrect = new Set();
+  document.getElementById('quiz-score-display').textContent = '0';
+  document.getElementById('quiz-result-list').innerHTML = '';
+
+  // Reset drop zones
+  document.querySelectorAll('.drop-zone').forEach(dz => {
+    dz.classList.remove('correct','wrong','over');
+    dz.setAttribute('fill','rgba(46,117,182,.05)');
+  });
+
+  // Build label pills
+  const cont = document.getElementById('quiz-labels-container');
+  cont.innerHTML = '';
+  // Shuffle
+  const items = [...QUIZ_ITEMS].sort(() => Math.random()-.5);
+  items.forEach(id => {
+    const pill = document.createElement('div');
+    pill.className = 'quiz-label';
+    pill.textContent = QUIZ_LABELS_TH[id];
+    pill.dataset.id = id;
+    pill.draggable = true;
+    pill.addEventListener('dragstart', onDragStart);
+    pill.addEventListener('dragend', onDragEnd);
+    cont.appendChild(pill);
+  });
+
+  // Drop zone events
+  document.querySelectorAll('.drop-zone').forEach(dz => {
+    dz.addEventListener('dragover', onDragOver);
+    dz.addEventListener('dragleave', onDragLeave);
+    dz.addEventListener('drop', onDrop);
+  });
+}
+
+function onDragStart(e) {
+  dragLabel = e.target;
+  e.target.classList.add('dragging');
+  e.dataTransfer.setData('text/plain', e.target.dataset.id);
+}
+function onDragEnd(e) {
+  e.target.classList.remove('dragging');
+}
+function onDragOver(e) {
+  e.preventDefault();
+  if (!quizCorrect.has(parseInt(e.target.dataset.id))) {
+    e.target.classList.add('over');
+  }
+}
+function onDragLeave(e) {
+  e.target.classList.remove('over');
+}
+function onDrop(e) {
+  e.preventDefault();
+  const dz = e.target.closest('.drop-zone');
+  if (!dz) return;
+  dz.classList.remove('over');
+  const dzId = parseInt(dz.dataset.id);
+  if (quizCorrect.has(dzId)) return; // already correct
+
+  const labelId = parseInt(e.dataTransfer.getData('text/plain'));
+
+  if (labelId === dzId) {
+    // Correct!
+    quizScore++;
+    quizCorrect.add(dzId);
+    dz.classList.add('correct');
+    dz.setAttribute('fill','rgba(55,86,35,.15)');
+    // Mark label as used
+    document.querySelectorAll('.quiz-label').forEach(l => {
+      if (parseInt(l.dataset.id) === labelId) l.classList.add('used');
+    });
+    document.getElementById('quiz-score-display').textContent = quizScore;
+    addQuizResult(QUIZ_LABELS_TH[labelId], true, '');
+    if (mode === 'quiz') updateProgressQuiz();
+    if (quizScore === QUIZ_ITEMS.length) {
+      setTimeout(showComplete, 600);
+    }
+  } else {
+    // Wrong
+    dz.classList.add('wrong');
+    setTimeout(() => dz.classList.remove('wrong'), 800);
+    addQuizResult(QUIZ_LABELS_TH[labelId], false, '→ ลองใหม่อีกครั้ง');
+  }
+}
+
+function addQuizResult(label, ok, hint) {
+  const list = document.getElementById('quiz-result-list');
+  const div = document.createElement('div');
+  div.style.cssText = `padding:6px 10px;margin-bottom:4px;border-radius:6px;font-size:12px;
+    background:${ok ? '#E2EFDA' : '#FFE4E4'};
+    border-left:4px solid ${ok ? '#375623' : '#C00000'};
+    color:${ok ? '#375623' : '#8B0000'}`;
+  div.innerHTML = `${ok?'✅':'❌'} <strong>${label}</strong>${hint ? ' — '+hint : ''}`;
+  list.prepend(div);
+}
+
+function updateProgressQuiz() {
+  const pct = (quizScore / QUIZ_ITEMS.length) * 100;
+  document.getElementById('prog-fill').style.width = pct+'%';
+  document.getElementById('prog-label').textContent =
+    `โหมดทดสอบ: ตอบถูก ${quizScore}/${QUIZ_ITEMS.length} ข้อ`;
+}
+
+function resetQuiz() { initQuiz(); updateProgressQuiz(); }
+
+/* ═══════════════════════════════════════════════
+   COMPLETE MODAL + CONFETTI
+═══════════════════════════════════════════════ */
+function showComplete() {
+  const pct = Math.round((quizScore / QUIZ_ITEMS.length) * 100);
+  document.getElementById('modal-score').textContent = `${quizScore}/${QUIZ_ITEMS.length}`;
+  document.getElementById('modal-title').textContent = pct===100 ? 'ยอดเยี่ยม! 🌟' : 'ดีมาก!';
+  document.getElementById('modal-msg').textContent =
+    pct===100 ? 'คุณจำชื่ออุปกรณ์ OAW ได้ครบถ้วนสมบูรณ์!' :
+                `คุณทำได้ ${pct}% — ลองอีกครั้งเพื่อทำให้ครบ`;
+  document.getElementById('modal').classList.add('show');
+  if (pct >= 80) launchConfetti();
+}
+function closeModal() { document.getElementById('modal').classList.remove('show'); }
+function goToM2() {
+  closeModal();
+  window.location.href = 'M2_OAW_Flame.html';
+}
+
+function launchConfetti() {
+  const colors = ['#C55A11','#2E75B6','#375623','#FFD700','#FF6B6B'];
+  for (let i=0; i<50; i++) {
+    const el = document.createElement('div');
+    el.className = 'confetti-piece';
+    el.style.cssText = `
+      left:${Math.random()*100}vw;
+      top:-10px;
+      background:${colors[Math.floor(Math.random()*colors.length)]};
+      animation-delay:${Math.random()*.8}s;
+      animation-duration:${1.5+Math.random()*1}s;
+      transform:rotate(${Math.random()*360}deg);
+      width:${6+Math.random()*8}px;
+      height:${6+Math.random()*8}px;
+    `;
+    document.body.appendChild(el);
+    el.addEventListener('animationend', () => el.remove());
+  }
+}
+
+/* ═══════════════════════════════════════════════
+   TOOLTIP
+═══════════════════════════════════════════════ */
+function showTip(e, text) {
+  const t = document.getElementById('tooltip');
+  t.textContent = text;
+  t.style.display = 'block';
+  moveTip(e);
+}
+function hideTip() { document.getElementById('tooltip').style.display = 'none'; }
+document.addEventListener('mousemove', e => {
+  const t = document.getElementById('tooltip');
+  if (t.style.display !== 'none') {
+    t.style.left = (e.clientX+14)+'px';
+    t.style.top  = (e.clientY-30)+'px';
+  }
+});
+function moveTip(e) {
+  const t = document.getElementById('tooltip');
+  t.style.left = (e.clientX+14)+'px';
+  t.style.top  = (e.clientY-30)+'px';
+}
+
+/* ═══════════════════════════════════════════════
+   RESET / HELP
+═══════════════════════════════════════════════ */
+function resetAll() {
+  explored = new Set();
+  activeInfo = 0;
+  if (flowPlaying) toggleFlow();
+  document.querySelectorAll('.hotspot-group').forEach(g => g.classList.remove('active'));
+  document.getElementById('info-content').innerHTML = `
+    <div class="info-placeholder">
+      <span class="ph-icon">👆</span>
+      <p><strong>คลิกวงกลมตัวเลข</strong>บนแผนภาพเพื่อดูรายละเอียดอุปกรณ์แต่ละชิ้น</p>
+      <p style="font-size:11px;color:#bbb">มีอุปกรณ์ทั้งหมด <strong>8 ชิ้น</strong> ให้สำรวจ</p>
+    </div>`;
+  document.getElementById('info-nav').style.display = 'none';
+  setMode('explore');
+  updateProgress();
+}
+
+function showHelp() {
+  alert('📖 วิธีใช้\n\n🔍 โหมดสำรวจ: คลิกวงกลมตัวเลขสีบนแผนภาพเพื่อดูรายละเอียดอุปกรณ์\n\n🏷️ โหมดทดสอบ: ลากชื่ออุปกรณ์จากกรอบขวาไปวางบนกรอบประในแผนภาพ\n\n▶ การไหลของแก๊ส: กดปุ่มเพื่อดูทิศทางการไหลของแก๊สแต่ละชนิด');
+}
+function toggleSound() {
+  const btn = document.getElementById('snd-btn');
+  btn.textContent = btn.textContent.includes('🔊') ? '🔇 เสียง' : '🔊 เสียง';
+}
+
+/* ═══════════════════════════════════════════════
+   INIT
+═══════════════════════════════════════════════ */
+document.addEventListener('DOMContentLoaded', () => {
+  updateProgress();
+});
+</script>
+
+<!-- ═══════ OAW DEFECTS KNOWLEDGE SECTION ═══════ -->
+
+<style>
+.def-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px;margin-top:12px}
+.def-card{background:#161B22;border:1px solid #30363D;border-radius:10px;padding:14px 16px}
+.def-card-hdr{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.def-iso{font-size:10px;padding:2px 7px;border-radius:10px;font-weight:700;font-family:monospace}
+.def-name-en{font-size:14px;font-weight:700;color:#E6EDF3}
+.def-name-th{font-size:12px;color:#8B949E;margin-top:2px}
+.def-desc{font-size:12px;color:#C9D1D9;margin:6px 0 8px;line-height:1.5}
+.def-table{width:100%;border-collapse:collapse;font-size:11px;margin-top:6px}
+.def-table th{background:#21262D;color:#8B949E;padding:4px 8px;text-align:left;border:1px solid #30363D}
+.def-table td{padding:4px 8px;border:1px solid #21262D;color:#C9D1D9;vertical-align:top}
+.def-table tr:nth-child(even) td{background:#0D1117}
+.def-svg-wrap{display:flex;justify-content:center;margin:8px 0}
+.def-proc-badge{display:inline-block;font-size:10px;padding:2px 7px;border-radius:10px;margin:2px;font-weight:600}
+.def-section-title{font-size:13px;font-weight:700;color:#8B949E;text-transform:uppercase;letter-spacing:1px;margin:18px 0 6px;padding-bottom:4px;border-bottom:1px solid #21262D}
+.iso-1{background:#3D1A1A;color:#FF7B72}
+.iso-2{background:#1A2A1A;color:#3FB950}
+.iso-3{background:#1A1A3D;color:#79C0FF}
+.iso-4{background:#2A1A2A;color:#D2A8FF}
+.iso-5{background:#2A2A1A;color:#E3B341}
+.iso-6{background:#1A2A2A;color:#56D364}
+</style>
+
+</body>
+</html>

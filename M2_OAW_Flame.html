@@ -1,0 +1,1327 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>M2 — ชนิดเปลวไฟ OAW</title>
+<style>
+:root{
+  --orange:#C55A11;--orange-light:#FDE9D9;--orange-mid:#ED7D31;
+  --blue-dark:#1F4E79;--blue-mid:#2E75B6;--blue-light:#D0E4F5;
+  --green:#375623;--green-light:#E2EFDA;
+  --red:#C00000;--red-light:#FFE4E4;
+  --yellow:#FFC000;--yellow-light:#FFF2CC;
+  --gray-dark:#404040;--gray-mid:#D9D9D9;--gray-light:#F5F5F5;
+  --white:#FFFFFF;--font:'Segoe UI','TH Sarabun New',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);background:#EAEEF3;color:var(--gray-dark);
+     min-height:100vh;display:flex;flex-direction:column;overflow-x:hidden}
+
+/* ── Topbar ── */
+.topbar{background:var(--blue-dark);color:#fff;padding:10px 20px;
+  display:flex;align-items:center;gap:16px;box-shadow:0 2px 8px rgba(0,0,0,.3);flex-shrink:0}
+.module-badge{background:var(--orange);color:#fff;font-weight:700;font-size:16px;
+  padding:4px 12px;border-radius:6px}
+.topbar h1{font-size:17px;font-weight:600;flex:1}
+.topbar .ctrl-btns{display:flex;gap:8px}
+.topbar .ctrl-btns button{background:rgba(255,255,255,.15);border:none;color:#fff;
+  padding:5px 10px;border-radius:5px;cursor:pointer;font-size:17px;transition:.2s}
+.topbar .ctrl-btns button:hover{background:rgba(255,255,255,.3)}
+
+/* ── Progress ── */
+.progress-bar-wrap{background:var(--blue-dark);padding:0 20px 10px}
+.progress-track{background:rgba(255,255,255,.2);border-radius:10px;height:8px;overflow:hidden}
+.progress-fill{background:linear-gradient(90deg,#FFA040,#FF6B00);height:100%;
+  border-radius:10px;transition:width .5s ease}
+.progress-label{color:rgba(255,255,255,.8);font-size:17px;margin-top:4px}
+
+/* ── Tab bar ── */
+.tab-bar{background:#fff;border-bottom:2px solid var(--gray-mid);
+  padding:0 20px;display:flex;gap:0;flex-shrink:0}
+.tab-btn{padding:10px 20px;border:none;background:none;cursor:pointer;
+  font-size:17px;font-family:var(--font);color:#888;border-bottom:3px solid transparent;
+  transition:.2s;margin-bottom:-2px}
+.tab-btn.active{color:var(--orange);border-bottom-color:var(--orange);font-weight:700}
+.tab-btn:hover:not(.active){color:var(--gray-dark);background:var(--gray-light)}
+
+/* ── Main layout ── */
+.main-content{display:flex;flex:1;padding:16px;gap:16px;overflow:hidden;min-height:0}
+
+/* ═══════════════════════════
+   FLAME ZONE (left 55%)
+═══════════════════════════ */
+.flame-zone{background:#fff;border-radius:12px;
+  box-shadow:0 2px 12px rgba(0,0,0,.1);
+  flex:0 0 55%;display:flex;flex-direction:column;
+  overflow:hidden;position:relative}
+.flame-zone-title{padding:10px 16px;font-size:17px;font-weight:700;
+  color:var(--blue-dark);border-bottom:1px solid var(--gray-mid);flex-shrink:0}
+.flame-canvas{flex:1;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(ellipse at center,#1a1a2e 0%,#0d0d1a 100%);
+  position:relative;min-height:0}
+#flame-svg{width:100%;height:100%;max-height:340px}
+
+/* flame type label */
+.flame-type-badge{
+  position:absolute;top:12px;left:50%;transform:translateX(-50%);
+  padding:6px 18px;border-radius:20px;font-size:16px;font-weight:700;
+  pointer-events:none;transition:all .3s ease;
+  border:2px solid transparent;backdrop-filter:blur(4px);
+}
+
+/* tab navigation in compare mode */
+.compare-select{
+  position:absolute;top:10px;left:12px;right:12px;
+  display:none;gap:8px;
+}
+.compare-select.show{display:flex}
+.compare-select select{
+  flex:1;padding:5px 10px;border:2px solid var(--blue-mid);
+  border-radius:8px;font-family:var(--font);font-size:17px;background:#fff;
+}
+
+/* ═══════════════════════════
+   CONTROL PANEL (right 45%)
+═══════════════════════════ */
+.control-panel{background:#fff;border-radius:12px;
+  box-shadow:0 2px 12px rgba(0,0,0,.1);
+  flex:1;display:flex;flex-direction:column;overflow-y:auto}
+
+.cp-section{padding:14px 18px;border-bottom:1px solid var(--gray-mid)}
+.cp-section:last-child{border-bottom:none}
+.cp-section h4{font-size:17px;font-weight:700;text-transform:uppercase;
+  color:var(--blue-mid);letter-spacing:.5px;margin-bottom:10px}
+
+/* slider */
+.slider-wrap{margin:8px 0}
+.slider-row{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.slider-row label{font-size:17px;min-width:100px}
+.slider-row .val-display{
+  min-width:48px;padding:3px 8px;background:var(--blue-light);
+  border-radius:6px;font-weight:700;font-size:17px;color:var(--blue-dark);
+  text-align:center}
+input[type=range]{flex:1;-webkit-appearance:none;height:8px;
+  border-radius:4px;outline:none;cursor:pointer;
+  background:linear-gradient(90deg,var(--orange) var(--pct,50%),var(--gray-mid) var(--pct,50%))}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;width:20px;height:20px;border-radius:50%;
+  background:var(--orange);border:3px solid #fff;
+  box-shadow:0 2px 6px rgba(197,90,17,.5);cursor:pointer;transition:.1s}
+
+/* zone indicator */
+.zone-bar{display:flex;height:22px;border-radius:6px;overflow:hidden;margin:8px 0;font-size:17px}
+.zone-bar .z{flex:1;display:flex;align-items:center;justify-content:center;
+  font-weight:700;color:#fff;cursor:pointer;transition:.2s;font-size:17px}
+.zone-bar .z:hover{opacity:.85}
+.zone-carb{background:#A04000}
+.zone-neut{background:#1F4E79}
+.zone-oxid{background:#7B3F00}
+.zone-bar .z.active{outline:3px solid #FFD700;outline-offset:-3px}
+
+/* temperature display */
+.temp-display{
+  background:linear-gradient(135deg,#1a1a2e,#2d3561);
+  border-radius:10px;padding:14px 16px;text-align:center;margin:8px 0}
+.temp-val{font-size:42px;font-weight:700;color:#FFD700;letter-spacing:1px;
+  font-family:'Courier New',monospace}
+.temp-unit{font-size:16px;color:#aaa;margin-left:4px}
+.temp-label{font-size:17px;color:#888;margin-top:4px}
+
+/* usage tags */
+.tag{display:inline-block;padding:3px 10px;border-radius:12px;font-size:17px;
+  margin:2px 3px;font-weight:600}
+.tag.ok{background:var(--green-light);color:var(--green);border:1px solid var(--green)}
+.tag.no{background:var(--red-light);color:var(--red);border:1px solid var(--red)}
+
+/* compare mode button */
+.compare-btn{
+  width:100%;padding:8px;background:#fff;border:2px solid var(--blue-mid);
+  border-radius:8px;cursor:pointer;font-size:17px;font-family:var(--font);
+  color:var(--blue-dark);font-weight:600;transition:.2s;margin-top:6px}
+.compare-btn.active{background:var(--blue-dark);color:#fff;border-color:var(--blue-dark)}
+.compare-btn:hover:not(.active){background:var(--blue-light)}
+
+/* ═══════════════════════════
+   TAB VIEWS
+═══════════════════════════ */
+.tab-view{display:none;flex:1;padding:16px;overflow-y:auto}
+.tab-view.active{display:block}
+
+/* Theory table */
+.theory-table{width:100%;border-collapse:collapse;font-size:17px}
+.theory-table th{background:var(--blue-dark);color:#fff;padding:8px 10px;text-align:left;font-size:17px}
+.theory-table td{padding:8px 10px;border-bottom:1px solid var(--gray-mid);vertical-align:top;line-height:1.5}
+.theory-table tr:nth-child(even) td{background:var(--gray-light)}
+.carb-col{border-left:4px solid #A04000 !important}
+.neut-col{border-left:4px solid #1F4E79 !important}
+.oxid-col{border-left:4px solid #9B5000 !important}
+
+/* ═══════════════════════════
+   QUIZ TAB
+═══════════════════════════ */
+.quiz-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:16px}
+.quiz-card{
+  background:var(--gray-light);border-radius:10px;padding:14px;
+  border:2px solid var(--gray-mid);cursor:pointer;transition:.2s}
+.quiz-card:hover{border-color:var(--blue-mid);background:var(--blue-light)}
+.quiz-card.selected{border-color:var(--blue-dark);background:var(--blue-light)}
+.quiz-card.correct{border-color:var(--green);background:var(--green-light)}
+.quiz-card.wrong{border-color:var(--red);background:var(--red-light)}
+.quiz-card .metal-name{font-size:16px;font-weight:700;margin-bottom:4px}
+.quiz-card .metal-hint{font-size:17px;color:#777}
+.quiz-options{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.quiz-opt{padding:4px 10px;border-radius:6px;border:1.5px solid var(--gray-mid);
+  font-size:17px;cursor:pointer;transition:.2s;background:#fff}
+.quiz-opt:hover{border-color:var(--orange);background:var(--orange-light)}
+.quiz-opt.selected-opt{border-color:var(--blue-dark);background:var(--blue-light)}
+.quiz-opt.correct-opt{border-color:var(--green);background:var(--green-light);color:var(--green)}
+.quiz-opt.wrong-opt{border-color:var(--red);background:var(--red-light);color:var(--red)}
+
+.quiz-score-bar{
+  padding:10px 16px;background:var(--blue-dark);color:#fff;
+  display:flex;justify-content:space-between;align-items:center;
+  font-size:17px;flex-shrink:0}
+.quiz-score-bar .score{font-size:21px;font-weight:700;color:#FFD700}
+
+/* ── Modal ── */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);
+  display:none;align-items:center;justify-content:center;z-index:100}
+.modal-overlay.show{display:flex}
+.modal-box{background:#fff;border-radius:16px;padding:32px;text-align:center;
+  max-width:380px;width:90%;animation:pop-in .3s ease}
+@keyframes pop-in{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
+.modal-box .modal-icon{font-size:65px;margin-bottom:12px}
+.modal-box h2{font-size:23px;margin-bottom:8px;color:var(--blue-dark)}
+.modal-box p{font-size:16px;color:#666;margin-bottom:20px;line-height:1.6}
+.modal-box .modal-score{font-size:37px;font-weight:700;color:var(--orange);margin:8px 0}
+.modal-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.modal-btns button{padding:8px 20px;border-radius:8px;border:none;cursor:pointer;
+  font-size:16px;font-family:var(--font);font-weight:600;transition:.2s}
+.btn-retry{background:#fff;border:2px solid var(--gray-mid) !important;color:var(--gray-dark)}
+.btn-next{background:var(--blue-dark);color:#fff}
+
+/* confetti */
+.confetti-piece{position:fixed;width:10px;height:10px;border-radius:2px;
+  animation:confetti-fall 2s ease-in forwards;pointer-events:none;z-index:200}
+@keyframes confetti-fall{
+  0%{transform:translateY(-20px) rotate(0deg);opacity:1}
+  100%{transform:translateY(100vh) rotate(720deg);opacity:0}}
+
+/* Snap flash */
+@keyframes snap-flash{
+  0%,100%{opacity:1} 50%{opacity:.3}
+}
+.snapping{animation:snap-flash .2s ease 2}
+
+/* ════════════════════════════════════════════════════
+   DARK MODE + ENGINEER THEME — GLOBAL OVERRIDE
+════════════════════════════════════════════════════ */
+:root {
+  --orange:#F0883E; --orange-light:#2D1200; --orange-mid:#D0671E;
+  --blue-dark:#1A3A5C; --blue-mid:#58A6FF; --blue-light:#0D2137;
+  --green:#3FB950; --green-light:#0A1F0E;
+  --red:#F85149; --red-light:#200E0E;
+  --yellow:#E3B341; --yellow-light:#1F1700;
+  --gray-dark:#E6EDF3; --gray-mid:#30363D; --gray-light:#1C2128;
+  --white:#161B22;
+  --bg-body:#0D1117; --bg-card:#161B22; --bg-card2:#1C2128;
+  --bg-inset:#010409; --border:#30363D;
+  --text-1:#E6EDF3; --text-2:#8B949E; --text-3:#6E7681;
+  --accent-g:#3FB950; --accent-b:#58A6FF;
+  --mono:'Consolas','SF Mono','Courier New',monospace;
+}
+
+/* ── Body: dark + engineer dot-grid ── */
+body {
+  background-color:#0D1117 !important;
+  background-image:radial-gradient(circle,#21262D 1px,transparent 1px) !important;
+  background-size:28px 28px !important;
+  color:#E6EDF3 !important;
+}
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:#0D1117}
+::-webkit-scrollbar-thumb{background:#30363D;border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:#484F58}
+
+/* ── Topbar ── */
+.topbar{background:#010409 !important;border-bottom:1px solid #30363D !important}
+.topbar h1{color:#E6EDF3 !important}
+.module-badge{
+  background:transparent !important;border:2px solid #F0883E !important;
+  color:#F0883E !important;font-family:var(--mono) !important;letter-spacing:2px !important;
+  border-radius:4px !important;
+}
+.nav-btn{background:#1C2128 !important;border-color:#30363D !important;color:#8B949E !important}
+.nav-btn:hover{background:#21262D !important;color:#E6EDF3 !important}
+.topbar .ctrl-btns button{background:#1C2128 !important;border:1px solid #30363D !important;color:#8B949E !important}
+.topbar .ctrl-btns button:hover{background:#21262D !important;color:#E6EDF3 !important}
+
+/* ── Progress bar ── */
+.progress-bar-wrap{background:#010409 !important;border-bottom:1px solid #30363D !important}
+.progress-track{background:#21262D !important}
+.progress-fill{background:linear-gradient(90deg,#F0883E,#D0671E) !important}
+.progress-label{color:#8B949E !important;font-family:var(--mono) !important}
+
+/* ── Mode bar (M1) ── */
+.mode-bar{background:#161B22 !important;border-bottom:1px solid #30363D !important}
+.mode-btn{background:#1C2128 !important;border-color:#30363D !important;color:#8B949E !important}
+.mode-btn.active{background:#F0883E !important;border-color:#F0883E !important;color:#0D1117 !important}
+.flow-btn{background:#0D2137 !important;color:#58A6FF !important;border:1px solid #1A4B8C !important}
+.flow-btn:hover{background:#1A3A5C !important}
+.flow-btn.playing{background:#3D0A09 !important;color:#F85149 !important;border-color:#F85149 !important}
+
+/* ── Tab bar ── */
+.tab-bar{background:#161B22 !important;border-bottom:1px solid #30363D !important}
+.tab-btn{color:#8B949E !important;font-family:var(--mono) !important}
+.tab-btn.active{color:#F0883E !important;border-bottom-color:#F0883E !important}
+.tab-btn:hover:not(.active){background:#1C2128 !important;color:#E6EDF3 !important}
+
+/* ── Main content area ── */
+.main-content{background:transparent !important}
+
+/* ── Diagram zone (M1) ── */
+.diagram-zone{background:#161B22 !important;border:1px solid #30363D !important}
+
+/* ── Info Panel (M1) ── */
+.info-panel{background:#161B22 !important;border:1px solid #30363D !important}
+.info-header{background:linear-gradient(135deg,#3A1A00,#5A2A00) !important;border-bottom:1px solid #7A3B00 !important}
+.info-header .info-name{color:#E6EDF3 !important}
+.info-header .info-en{color:#D0A060 !important}
+.info-body{background:#161B22 !important}
+.info-section h4{color:#58A6FF !important;font-family:var(--mono) !important;letter-spacing:1px !important}
+.info-section p{color:#C9D1D9 !important;line-height:1.7 !important}
+.safety-box{background:#200E0E !important;border-left:4px solid #F85149 !important;color:#FF7B72 !important}
+.safety-box strong{color:#F85149 !important}
+.info-placeholder{color:#6E7681 !important}
+.info-nav{border-top:1px solid #30363D !important;background:#1C2128 !important}
+.info-nav button{background:#161B22 !important;border-color:#F0883E !important;color:#F0883E !important}
+.info-nav button:hover{background:#F0883E !important;color:#0D1117 !important}
+
+/* ── Theory header ── */
+.theory-header{background:linear-gradient(135deg,#0A1929,#0D2137) !important;border:1px solid #1A3A5C !important}
+.theory-header h2,.theory-header p{color:#E6EDF3 !important}
+.theory-header p{color:#8B949E !important}
+
+/* ── Decision box ── */
+.decision-box{background:#0F1A0A !important;border:2px solid #2D5016 !important}
+.decision-box h4{color:#3FB950 !important}
+.decision-row{color:#E6EDF3 !important}
+.badge-left{background:#0D2137 !important;color:#58A6FF !important}
+.badge-right{background:#2D1200 !important;color:#F0883E !important}
+
+/* ── Tech cards ── */
+.tech-card{background:#161B22 !important;border:1px solid #30363D !important}
+.tech-card.leftward .card-header{background:linear-gradient(135deg,#0A2744,#0E3562) !important;border-bottom:1px solid #1A4B8C !important}
+.tech-card.rightward .card-header{background:linear-gradient(135deg,#2D1200,#4A2000) !important;border-bottom:1px solid #7A3B00 !important}
+.card-header h3{color:#E6EDF3 !important}
+.card-header .subtitle{color:#8B949E !important}
+.spec-row{border-bottom-color:#21262D !important}
+.spec-label{color:#8B949E !important}
+.spec-value{color:#58A6FF !important;font-family:var(--mono) !important}
+.spec-value.green{color:#3FB950 !important}
+.spec-value.orange{color:#F0883E !important}
+
+/* ── Comparison table ── */
+.table-card{background:#161B22 !important;border:1px solid #30363D !important}
+.table-card h3{color:#58A6FF !important}
+.comp-table th{background:#010409 !important;color:#58A6FF !important;border-bottom:2px solid #30363D !important;font-family:var(--mono) !important}
+.comp-table td{border-bottom-color:#21262D !important;color:#E6EDF3 !important}
+.comp-table tr:nth-child(even) td{background:#1C2128 !important}
+.comp-table .lv{color:#58A6FF !important;font-family:var(--mono) !important}
+.comp-table .rv{color:#F0883E !important;font-family:var(--mono) !important}
+
+/* ── Quiz panel ── */
+.quiz-panel{background:#161B22 !important;border:1px solid #30363D !important}
+.quiz-header{background:linear-gradient(135deg,#0A1929,#0D2137) !important}
+.quiz-header h3,.quiz-header p{color:#E6EDF3 !important}
+.quiz-labels{background:#1C2128 !important;border-bottom-color:#30363D !important}
+.quiz-label{background:#0D2137 !important;border-color:#1A4B8C !important;color:#58A6FF !important}
+.quiz-label:hover{background:#1A3A5C !important}
+.quiz-score{background:#1C2128 !important;color:#8B949E !important;border-top:1px solid #30363D !important}
+.quiz-score .score-num{color:#3FB950 !important;font-family:var(--mono) !important}
+.quiz-reset-btn{background:#1C2128 !important;border-color:#30363D !important;color:#8B949E !important}
+
+/* ── Buttons ── */
+.play-btn{background:#F0883E !important;color:#0D1117 !important;font-family:var(--mono) !important}
+.play-btn.playing{background:#3D0A09 !important;color:#F85149 !important;border:1px solid #F85149 !important}
+.reset-btn{background:#1C2128 !important;color:#8B949E !important;border:1px solid #30363D !important}
+
+/* ── Animation tab ── */
+.anim-toolbar{background:#161B22 !important;border:1px solid #30363D !important}
+.anim-toolbar label{color:#8B949E !important}
+#speed-label{color:#F0883E !important;font-family:var(--mono) !important}
+.anim-panel{background:#161B22 !important;border:1px solid #30363D !important}
+.anim-panel-header{background:#1C2128 !important;border-bottom:1px solid #30363D !important}
+.panel-title{color:#E6EDF3 !important}
+.panel-badge.badge-mm{background:#0D2137 !important;color:#58A6FF !important}
+.panel-badge.badge-mm-r{background:#2D1200 !important;color:#F0883E !important}
+.panel-caption{background:rgba(1,4,9,0.85) !important;color:#8B949E !important;font-family:var(--mono) !important}
+
+/* ── Parameter lab ── */
+.param-panel{background:#161B22 !important;border:1px solid #30363D !important}
+.param-panel h3{color:#58A6FF !important;font-family:var(--mono) !important}
+.slider-label-row{color:#E6EDF3 !important}
+.slider-val{color:#F0883E !important;font-family:var(--mono) !important}
+.threshold-hint{background:#1A1400 !important;border-color:#4D3A00 !important;color:#E3B341 !important}
+.decision-result.lw{background:#0D1F2E !important;border-color:#1A4B8C !important}
+.decision-result.rw{background:#2D1200 !important;border-color:#7A3B00 !important}
+.dec-name.blue{color:#58A6FF !important;font-family:var(--mono) !important}
+.dec-name.orange{color:#F0883E !important;font-family:var(--mono) !important}
+.dec-desc{color:#8B949E !important}
+.angle-grid .angle-box{background:#1C2128 !important;border:1px solid #30363D !important}
+.angle-box .alabel{color:#8B949E !important}
+.angle-box .aval{color:#58A6FF !important;font-family:var(--mono) !important}
+.angle-box .aunit{color:#6E7681 !important}
+.angle-box .arange{color:#F0883E !important;font-family:var(--mono) !important}
+.protractor-wrap{background:#1C2128 !important;border:1px solid #30363D !important}
+
+/* ── Bead card ── */
+.bead-card{background:#161B22 !important;border:1px solid #30363D !important}
+.bead-card h3{color:#58A6FF !important}
+.bead-svg-wrap{background:#1C2128 !important;border:1px solid #30363D !important}
+.bead-stats .bead-stat{background:#0D2137 !important;border:1px solid #1A4B8C !important}
+.bead-stat .sl{color:#8B949E !important}
+.bead-stat .sv{color:#58A6FF !important;font-family:var(--mono) !important}
+.bead-stat .su{color:#6E7681 !important}
+
+/* ── Tips card ── */
+.tips-card{background:#161B22 !important;border:1px solid #30363D !important}
+.tips-card h4,.tips-card #tips-h{color:#E3B341 !important;font-family:var(--mono) !important}
+.tip-row{border-bottom-color:#21262D !important;color:#C9D1D9 !important}
+
+/* ── Bottom nav ── */
+.bottom-nav{background:#161B22 !important;border-top:1px solid #30363D !important}
+.bottom-nav .nav-info{color:#6E7681 !important;font-family:var(--mono) !important}
+
+/* ── M2: Flame zone ── */
+.flame-zone{background:#161B22 !important;border:1px solid #30363D !important}
+.flame-zone-title{color:#58A6FF !important;border-bottom:1px solid #30363D !important;background:#1C2128 !important}
+.control-panel{background:#161B22 !important;border:1px solid #30363D !important}
+.cp-section{border-bottom-color:#30363D !important}
+.cp-section h4{color:#58A6FF !important;font-family:var(--mono) !important}
+.slider-row .val-display{color:#F0883E !important;font-family:var(--mono) !important;background:#1C2128 !important;border-color:#30363D !important}
+.temp-display{background:#010409 !important;border:1px solid #30363D !important}
+.temp-label{color:#6E7681 !important}
+.zone-bar .z{font-family:var(--mono) !important}
+
+/* ── M2: Theory table ── */
+.theory-table{background:#161B22 !important}
+.theory-table th{background:#010409 !important;color:#58A6FF !important;border-color:#30363D !important}
+.theory-table td{border-color:#21262D !important;color:#E6EDF3 !important}
+.theory-table tr:nth-child(even) td{background:#1C2128 !important}
+
+/* ── M2: Quiz cards ── */
+.quiz-card{background:#161B22 !important;border:1px solid #30363D !important}
+.quiz-card .metal-name{color:#E6EDF3 !important}
+.quiz-card .metal-hint{color:#8B949E !important}
+.quiz-score-bar{background:#1C2128 !important;border-bottom:1px solid #30363D !important;color:#8B949E !important}
+
+/* ── Quiz option buttons ── */
+.quiz-opt{background:#1C2128 !important;color:#E6EDF3 !important;border-color:#30363D !important}
+.quiz-opt:hover{background:#21262D !important;border-color:#F0883E !important;color:#F0883E !important}
+.quiz-opt.selected-opt{background:#0D2137 !important;border-color:#58A6FF !important;color:#58A6FF !important}
+.quiz-opt.correct-opt{background:#0A2E1A !important;border-color:#3FB950 !important;color:#3FB950 !important}
+.quiz-opt.wrong-opt{background:#2D1214 !important;border-color:#F85149 !important;color:#F85149 !important}
+
+/* ── M2: Modal ── */
+.modal-overlay{background:rgba(1,4,9,0.85) !important}
+.modal-box{background:#161B22 !important;border:1px solid #30363D !important;color:#E6EDF3 !important}
+.modal-box h2{color:#58A6FF !important}
+.modal-box p{color:#8B949E !important}
+.modal-box .modal-score{color:#F0883E !important;font-family:var(--mono) !important}
+
+/* ── Engineer accent: section labels ── */
+.info-section h4::before{content:'[ ';color:#3FB950;font-family:var(--mono)}
+.info-section h4::after{content:' ]';color:#3FB950;font-family:var(--mono)}
+.table-card h3::before,.bead-card h3::before,.param-panel h3::before{content:'// ';color:#3FB950;font-family:var(--mono);font-size:0.85em}
+
+/* ── Select / input dark ── */
+select{background:#1C2128 !important;color:#E6EDF3 !important;border-color:#30363D !important}
+input[type=range]{accent-color:#F0883E !important}
+
+
+@keyframes confFall {
+  0%   { transform: translateY(0) rotate(0deg); opacity:1; }
+  100% { transform: translateY(110vh) rotate(720deg); opacity:0; }
+}
+</style>
+</head>
+<body>
+<div style="background:#010409;border-bottom:1px solid #30363D;padding:8px 16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px">
+  <span style="color:#8B949E;font-weight:600;margin-right:4px">โมดูล:</span>
+  <a href="M1_OAW_Equipment.html" style="padding:3px 10px;border-radius:5px;background:#21262D;color:#8B949E;text-decoration:none;font-weight:400">M1 OAW อุปกรณ์</a>
+  <a href="M2_OAW_Flame.html"     style="padding:3px 10px;border-radius:5px;background:#C55A11;color:#fff;text-decoration:none;font-weight:700">M2 OAW เปลวไฟ</a>
+  <a href="M3_OAW_Technique.html" style="padding:3px 10px;border-radius:5px;background:#21262D;color:#8B949E;text-decoration:none;font-weight:400">M3 OAW เทคนิค</a>
+  <a href="M4_SMAW_Parameters.html" style="padding:3px 10px;border-radius:5px;background:#21262D;color:#8B949E;text-decoration:none;font-weight:400">M4 SMAW</a>
+  <a href="M5_GMAW_Parameters.html" style="padding:3px 10px;border-radius:5px;background:#21262D;color:#8B949E;text-decoration:none;font-weight:400">M5 GMAW</a>
+  <a href="M6_GTAW_Parameters.html" style="padding:3px 10px;border-radius:5px;background:#21262D;color:#8B949E;text-decoration:none;font-weight:400">M6 GTAW</a>
+</div>
+
+
+<div class="topbar">
+  <a href="M1_OAW_Equipment.html" style="color:#fff;text-decoration:none;font-size:17px">← M1</a>
+  <span class="module-badge">M2</span>
+  <h1>ชนิดเปลวไฟการเชื่อมออกซิอะเซทิลีน (OAW Flame Types)</h1>
+  <div class="ctrl-btns">
+    <button onclick="resetAll()">⟳ รีเซ็ต</button>
+    <button onclick="showHelp()">ℹ️ วิธีใช้</button>
+  </div>
+</div>
+
+<div class="progress-bar-wrap">
+  <div class="progress-track">
+    <div class="progress-fill" id="prog-fill" style="width:0%"></div>
+  </div>
+  <div class="progress-label" id="prog-label">เลื่อน Slider เพื่อสำรวจเปลวไฟ 3 ชนิด — จากนั้นทำ Quiz</div>
+</div>
+
+<!-- Tab Bar -->
+<div class="tab-bar">
+  <button class="tab-btn active" onclick="switchTab('explore')">🔬 ศึกษา & ทดลอง</button>
+  <button class="tab-btn" onclick="switchTab('theory')">📖 ทฤษฎี</button>
+  <button class="tab-btn" onclick="switchTab('quiz')">📝 Quiz</button>
+</div>
+
+<!-- ═══════════════════  TAB: EXPLORE  ═══════════════════ -->
+<div class="tab-view active" id="tab-explore">
+  <div class="main-content" style="padding:0;gap:16px;margin:16px">
+
+    <!-- FLAME ZONE -->
+    <div class="flame-zone">
+      <div class="flame-zone-title">🔥 เปลวไฟ OAW — Flame Visualization</div>
+      <div class="flame-canvas" id="flame-canvas">
+
+        <div class="compare-select" id="compare-selects">
+          <select id="sel-left" onchange="updateCompare()">
+            <option value="0.7">เปลวลด (Carburizing)</option>
+            <option value="1.0" selected>เปลวกลาง (Neutral)</option>
+            <option value="1.4">เปลวเพิ่ม (Oxidizing)</option>
+          </select>
+          <select id="sel-right" onchange="updateCompare()">
+            <option value="0.7" selected>เปลวลด (Carburizing)</option>
+            <option value="1.0">เปลวกลาง (Neutral)</option>
+            <option value="1.4">เปลวเพิ่ม (Oxidizing)</option>
+          </select>
+        </div>
+
+        <!-- Single flame SVG -->
+        <svg id="flame-svg" viewBox="0 0 500 340" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="bg-grad" cx="50%" cy="50%">
+              <stop offset="0%" stop-color="#1a1a2e"/>
+              <stop offset="100%" stop-color="#0d0d1a"/>
+            </radialGradient>
+            <!-- Tip body gradient -->
+            <linearGradient id="tip-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#555"/>
+              <stop offset="100%" stop-color="#888"/>
+            </linearGradient>
+          </defs>
+
+          <!-- Background -->
+          <rect width="500" height="340" fill="url(#bg-grad)"/>
+
+          <!-- Torch handle (dark hose section) -->
+          <rect x="5" y="157" width="55" height="26" rx="8" fill="#374151"/>
+          <rect x="7" y="159" width="53" height="4" rx="2" fill="rgba(255,255,255,0.1)"/>
+          <!-- Mixing body (copper-brass) -->
+          <rect x="52" y="155" width="62" height="30" rx="5" fill="#B87333"/>
+          <rect x="52" y="155" width="62" height="8" rx="5" fill="rgba(255,210,130,0.4)"/>
+          <!-- Grip rings -->
+          <line x1="65" y1="155" x2="65" y2="185" stroke="#7A4A1E" stroke-width="1.2" opacity="0.7"/>
+          <line x1="78" y1="155" x2="78" y2="185" stroke="#7A4A1E" stroke-width="1.2" opacity="0.7"/>
+          <line x1="91" y1="155" x2="91" y2="185" stroke="#7A4A1E" stroke-width="1.2" opacity="0.7"/>
+          <!-- Nozzle taper (copper, tapered toward flame) -->
+          <polygon points="110,158 130,163 130,177 110,182" fill="#C87E3B" stroke="#7A4A1E" stroke-width="1"/>
+          <rect x="126" y="162" width="8" height="16" rx="2" fill="#9CA3AF" stroke="#6B7280" stroke-width="1"/>
+          <!-- Nozzle tip hole -->
+          <ellipse cx="130" cy="170" rx="4" ry="7" fill="#1F2937" stroke="#6B7280" stroke-width="0.8"/>
+
+          <!-- ── Outer Envelope ── -->
+          <path id="outer-envelope"
+            d="M 130 165 C 220 130, 320 125, 390 170 C 320 215, 220 210, 130 175"
+            fill="#FF5200" opacity="0.38"/>
+
+          <!-- ── Mid Flame Layer (yellow-orange zone) ── -->
+          <path id="mid-layer"
+            d="M 130 166 C 200 145, 290 140, 340 170 C 290 200, 200 195, 130 174"
+            fill="#FFB300" opacity="0.42"/>
+
+          <!-- ── Acetylene Feather (Carburizing only) ── -->
+          <path id="acetylene-feather"
+            d="M 130 167 C 210 155, 270 155, 300 170 C 270 185, 210 185, 130 173"
+            fill="#FFEB3B" opacity="0.55" style="display:none"/>
+
+          <!-- ── Inner Cone (brightest) ── -->
+          <path id="inner-cone"
+            d="M 130 165 C 165 155, 190 158, 200 170 C 190 182, 165 185, 130 175"
+            fill="white" opacity="0.95"/>
+
+          <!-- Inner cone glow -->
+          <path id="inner-glow"
+            d="M 135 167 C 162 160, 182 162, 190 170 C 182 178, 162 180, 135 173"
+            fill="#FFFDE7" opacity="0.85"/>
+
+          <!-- Tip of flame (hottest point marker) -->
+          <circle id="hottest-point" cx="200" cy="170" r="4" fill="#FFFFFF" opacity=".9"/>
+
+          <!-- Temperature annotation -->
+          <line id="temp-line" x1="200" y1="165" x2="200" y2="130" stroke="#FFD700" stroke-width="1" stroke-dasharray="3 2"/>
+          <text id="temp-ann" x="204" y="126" fill="#FFD700" font-size="11" font-family="Courier New">3,316°C</text>
+
+          <!-- Labels -->
+          <g id="flame-labels" font-family="sans-serif" font-size="11" fill="#ccc">
+            <text id="lbl-outer" x="310" y="125">Outer Envelope</text>
+            <line x1="300" y1="128" x2="275" y2="145" stroke="#888" stroke-width="1"/>
+
+            <text id="lbl-inner" x="155" y="148">Inner Cone</text>
+            <line x1="168" y1="152" x2="165" y2="162" stroke="#888" stroke-width="1"/>
+
+            <text id="lbl-feather" x="220" y="148" fill="#FFD700" style="display:none">Acetylene Feather</text>
+
+            <text id="lbl-tip" x="60" y="200" fill="#aaa" font-size="10">Welding Tip</text>
+          </g>
+
+          <!-- Flame glow ambient -->
+          <ellipse id="glow-ambient" cx="260" cy="170" rx="120" ry="50"
+            fill="none" stroke="#FF8C00" stroke-width="30" opacity="0.05"/>
+
+        </svg>
+
+        <!-- Compare mode: two SVG side by side -->
+        <div id="compare-container" style="display:none;width:100%;height:100%;flex-direction:row">
+          <svg id="flame-left" viewBox="0 0 250 340" style="flex:1"></svg>
+          <div style="width:2px;background:#444;flex-shrink:0"></div>
+          <svg id="flame-right" viewBox="0 0 250 340" style="flex:1"></svg>
+        </div>
+
+        <!-- Flame type badge -->
+        <div class="flame-type-badge" id="flame-badge"
+          style="background:rgba(31,78,121,.8);color:#90CAFF;border-color:#2E75B6">
+          เปลวกลาง (Neutral Flame)
+        </div>
+      </div>
+    </div>
+
+    <!-- CONTROL PANEL -->
+    <div class="control-panel">
+
+      <!-- Slider -->
+      <div class="cp-section">
+        <h4>⚙️ ปรับสัดส่วนแก๊ส</h4>
+        <div class="slider-row">
+          <label>O₂ : C₂H₂</label>
+          <input type="range" id="ratio-slider" min="50" max="200" value="100" step="1"
+            oninput="onSliderInput(this)">
+          <div class="val-display" id="ratio-val">1.00</div>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:10px;color:#888;padding:0 2px">
+          <span>0.50 — เปลวลดมาก</span>
+          <span>1.00 — เปลวกลาง</span>
+          <span>2.00 — เปลวเพิ่มมาก</span>
+        </div>
+        <!-- Zone bar -->
+        <div class="zone-bar" style="margin-top:10px">
+          <div class="z zone-carb" id="z-carb" onclick="snapTo(0.7)" title="Carburizing">
+            เปลวลด<br><span style="font-size:9px">ratio &lt;0.95</span>
+          </div>
+          <div class="z zone-neut" id="z-neut" onclick="snapTo(1.0)" style="flex:0 0 28px;font-size:9px"
+            title="Neutral">N</div>
+          <div class="z zone-oxid" id="z-oxid" onclick="snapTo(1.4)" title="Oxidizing">
+            เปลวเพิ่ม<br><span style="font-size:9px">ratio &gt;1.05</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Temperature -->
+      <div class="cp-section">
+        <h4>🌡️ อุณหภูมิสูงสุด (ที่ปลาย Inner Cone)</h4>
+        <div class="temp-display">
+          <span class="temp-val" id="temp-val">3,316</span>
+          <span class="temp-unit">°C</span>
+          <div class="temp-label">อ้างอิง: Larry Jeffus, Welding and Metal Fabrication 2012</div>
+        </div>
+      </div>
+
+      <!-- Flame info -->
+      <div class="cp-section" id="flame-info-section">
+        <h4>📌 ลักษณะเปลวไฟ</h4>
+        <div id="flame-desc" style="font-size:13px;line-height:1.7"></div>
+      </div>
+
+      <!-- Usage -->
+      <div class="cp-section">
+        <h4>✅ / ❌ การใช้งาน</h4>
+        <div id="usage-tags"></div>
+      </div>
+
+      <!-- Compare -->
+      <div class="cp-section">
+        <button class="compare-btn" id="compare-btn" onclick="toggleCompare()">
+          🔄 เปรียบเทียบ 2 เปลวไฟ (Compare Mode)
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+
+</div><!-- /tab-explore -->
+
+<!-- ═══════════════════  TAB: THEORY  ═══════════════════ -->
+<div class="tab-view" id="tab-theory" style="padding:16px;overflow-y:auto">
+  <h3 style="color:var(--blue-dark);margin-bottom:12px">📖 ทฤษฎีเปลวไฟ OAW — เปรียบเทียบ 3 ชนิด</h3>
+  <table class="theory-table">
+    <tr>
+      <th>หัวข้อ</th>
+      <th style="color:#FFB06B">🔴 เปลวลด (Carburizing)</th>
+      <th style="color:#90CAFF">🔵 เปลวกลาง (Neutral)</th>
+      <th style="color:#FFCC88">🟡 เปลวเพิ่ม (Oxidizing)</th>
+    </tr>
+    <tr>
+      <td><strong>สัดส่วน O₂:C₂H₂</strong></td>
+      <td class="carb-col">น้อยกว่า 1 (C₂H₂ มากกว่า)</td>
+      <td class="neut-col">ประมาณ 1:1</td>
+      <td class="oxid-col">มากกว่า 1 (O₂ มากกว่า)</td>
+    </tr>
+    <tr>
+      <td><strong>จำนวนชั้นเปลว</strong></td>
+      <td class="carb-col">3 ชั้น (Outer + Inner + Feather)</td>
+      <td class="neut-col">2 ชั้น (Outer + Inner)</td>
+      <td class="oxid-col">2 ชั้น (ชั้นสั้น แหลมคม)</td>
+    </tr>
+    <tr>
+      <td><strong>สีเปลว</strong></td>
+      <td class="carb-col">ส้ม-เหลือง (กรวยกลาง)</td>
+      <td class="neut-col">น้ำเงิน-ขาว (กรวยชัด)</td>
+      <td class="oxid-col">ม่วงอ่อน-น้ำเงิน (ปลายแหลม)</td>
+    </tr>
+    <tr>
+      <td><strong>อุณหภูมิ Inner Cone</strong></td>
+      <td class="carb-col">~2,800°C</td>
+      <td class="neut-col">~3,316°C (สูงสุด)</td>
+      <td class="oxid-col">~3,480°C แต่ออกซิไดซ์</td>
+    </tr>
+    <tr>
+      <td><strong>Carbon content</strong></td>
+      <td class="carb-col">มีคาร์บอนส่วนเกิน → เพิ่ม C ที่ผิวโลหะ</td>
+      <td class="neut-col">สมดุล → ไม่เพิ่ม/ลด C</td>
+      <td class="oxid-col">O₂ ส่วนเกิน → ออกซิเดชันที่ผิวโลหะ</td>
+    </tr>
+    <tr>
+      <td><strong>โลหะที่เหมาะสม</strong></td>
+      <td class="carb-col">อลูมิเนียม, ตะกั่ว, เหล็กหล่อ</td>
+      <td class="neut-col">เหล็กกล้าคาร์บอน, ทองแดง, สแตนเลส</td>
+      <td class="oxid-col">ทองเหลือง (บรรซอลเดอริ่ง)</td>
+    </tr>
+    <tr>
+      <td><strong>ข้อระวัง</strong></td>
+      <td class="carb-col">ถ้าเปลวลดมากเกินอาจเพิ่ม C มากเกินในเนื้อเหล็ก</td>
+      <td class="neut-col">ต้องปรับ O₂ และ C₂H₂ พร้อมกัน</td>
+      <td class="oxid-col">ห้ามใช้กับเหล็กกล้า → แนวเชื่อมเปราะ</td>
+    </tr>
+  </table>
+
+  <div style="margin-top:16px;padding:12px 14px;background:var(--yellow-light);
+    border-left:4px solid var(--yellow);border-radius:0 8px 8px 0;font-size:12px;line-height:1.7">
+    <strong>🔬 สูตรคำนวณสัดส่วนแก๊ส (อ้างอิง Rafael Lucas et al. 2021)</strong><br>
+    ratio = O₂_flow_rate ÷ C₂H₂_flow_rate<br>
+    • ratio &lt; 0.95 → Carburizing | • ratio ≈ 1.00 → Neutral | • ratio &gt; 1.05 → Oxidizing<br>
+    อุณหภูมิสูงสุด Neutral: 3,316°C / Oxidizing: ~3,480°C (แต่ทำให้โลหะออกซิไดซ์)
+  </div>
+</div>
+
+<!-- ═══════════════════  TAB: QUIZ  ═══════════════════ -->
+<div class="tab-view" id="tab-quiz" style="padding:0;display:flex;flex-direction:column">
+  <div class="quiz-score-bar">
+    <span>🎯 จับคู่โลหะกับเปลวไฟที่เหมาะสม</span>
+    <span>คะแนน: <span class="score" id="quiz-score">0</span>/6</span>
+  </div>
+  <div class="quiz-grid" id="quiz-grid"></div>
+  <div style="padding:10px 16px;display:flex;gap:10px;border-top:1px solid var(--gray-mid);flex-shrink:0">
+    <button onclick="resetQuiz()" style="padding:7px 16px;border:2px solid var(--gray-mid);
+      background:#fff;border-radius:8px;cursor:pointer;font-family:var(--font);font-size:17px">
+      🔄 เริ่มใหม่
+    </button>
+    <button onclick="checkAllQuiz()" style="padding:7px 16px;border:none;
+      background:var(--blue-dark);color:#fff;border-radius:8px;cursor:pointer;
+      font-family:var(--font);font-size:17px">
+      ✅ ตรวจคำตอบ
+    </button>
+  </div>
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modal">
+  <div class="modal-box">
+    <div class="modal-icon">🎉</div>
+    <h2 id="modal-title">ยอดเยี่ยม!</h2>
+    <div class="modal-score" id="modal-score">6/6</div>
+    <p id="modal-msg">คุณเลือกเปลวไฟได้ถูกต้องทุกข้อ!</p>
+    <div class="modal-btns">
+      <button class="btn-retry" onclick="resetQuiz();switchTab('quiz');closeModal()">🔄 ลองอีกครั้ง</button>
+      <button class="btn-next" onclick="goToM3()">ไปโมดูล M3 →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ════════════════════════════════════════
+   CONSTANTS & DATA
+════════════════════════════════════════ */
+const FLAME_DATA = {
+  carb: {
+    name:'เปลวลด', nameEn:'Carburizing Flame',
+    badge:'background:rgba(100,30,0,.8);color:#FFB06B;border-color:#A04000',
+    desc:'มี <strong>3 ชั้น</strong>: Outer Envelope (ส้ม-เหลือง) + Acetylene Feather (กลาง) + Inner Cone<br>มีแก๊ส C₂H₂ เหลือ → คาร์บอนส่วนเกินละลายเข้าผิวโลหะ',
+    use:['อลูมิเนียม ✅','ตะกั่ว ✅','เหล็กหล่อ ✅','เหล็กกล้า ❌','ทองแดง ❌'],
+    useOk:[true,true,true,false,false],
+    outerColor:'#FF5200', outerOpacity:.38,
+    midColor:'#FFB300',   midOpacity:.42,
+    innerColor:'white',   feather:true,
+    glowColor:'#FF8C00',
+  },
+  neut: {
+    name:'เปลวกลาง', nameEn:'Neutral Flame',
+    badge:'background:rgba(20,50,100,.85);color:#90CAFF;border-color:#2E75B6',
+    desc:'มี <strong>2 ชั้น</strong>: Outer Envelope + Inner Cone ที่ชัดเจน<br>อุณหภูมิสูงสุด <strong>~3,316°C</strong> ที่ปลาย Inner Cone — เหมาะสำหรับงานเชื่อมทั่วไป',
+    use:['เหล็กกล้าคาร์บอน ✅','เหล็กกล้าไร้สนิม ✅','ทองแดง ✅','อลูมิเนียม ⚠️'],
+    useOk:[true,true,true,false],
+    outerColor:'#FF6A00', outerOpacity:.3,
+    midColor:'#FFD060',   midOpacity:.38,
+    innerColor:'white',   feather:false,
+    glowColor:'#FF8800',
+  },
+  oxid: {
+    name:'เปลวเพิ่ม', nameEn:'Oxidizing Flame',
+    badge:'background:rgba(80,40,0,.8);color:#FFCC88;border-color:#9B5000',
+    desc:'มี <strong>2 ชั้น</strong>: Outer Envelope + Inner Cone ปลาย<strong>แหลม</strong> (สั้นกว่า Neutral)<br>มี O₂ ส่วนเกิน → ทำให้โลหะออกซิไดซ์ อุณหภูมิสูงแต่อันตรายต่อโลหะส่วนใหญ่',
+    use:['ทองเหลือง ✅','เหล็กกล้า ❌','อลูมิเนียม ❌','สแตนเลส ❌'],
+    useOk:[true,false,false,false],
+    outerColor:'#FF7A00', outerOpacity:.28,
+    midColor:'#FFE080',   midOpacity:.35,
+    innerColor:'#FFFDE7', feather:false,
+    glowColor:'#FFA000',
+  }
+};
+
+const QUIZ_DATA = [
+  {metal:'เหล็กกล้าคาร์บอน (Mild Steel)', hint:'งานเชื่อมทั่วไป โครงสร้าง', correct:'neut',
+   reason:'เปลวกลางป้องกันการเพิ่ม/ลดคาร์บอน ไม่เกิด oxidation'},
+  {metal:'อลูมิเนียม (Aluminum)', hint:'โลหะจุดหลอมเหลวต่ำ 660°C', correct:'carb',
+   reason:'เปลวลดป้องกัน Al₂O₃ บนผิว ใช้อุณหภูมิไม่สูงเกิน ~2,800°C'},
+  {metal:'ทองแดง (Copper)', hint:'นำไฟฟ้าและความร้อนดี', correct:'neut',
+   reason:'O₂ ส่วนเกินทำให้ทองแดงเปราะจาก CuO'},
+  {metal:'ตะกั่ว / บัดกรี (Lead)', hint:'จุดหลอมเหลวต่ำ 327°C', correct:'carb',
+   reason:'ต้องการอุณหภูมิต่ำ เปลวลดให้ heat input น้อยกว่า'},
+  {metal:'เหล็กหล่อ (Cast Iron)', hint:'คาร์บอนสูง เปราะ', correct:'carb',
+   reason:'ป้องกันการสูญเสียคาร์บอน ลดโอกาสเกิดรอยแตก'},
+  {metal:'เหล็กกล้าไร้สนิม (Stainless)', hint:'ต้านทานการกัดกร่อน', correct:'neut',
+   reason:'เปลวเพิ่มทำให้ Cr oxidize → เสีย corrosion resistance'},
+];
+
+/* ════════════════════════════════════════
+   STATE
+════════════════════════════════════════ */
+let ratio = 1.00;
+let compareMode = false;
+let exploredZones = new Set();
+let quizAnswers = {};
+let quizChecked = false;
+let currentTab = 'explore';
+
+/* ════════════════════════════════════════
+   FLAME LOGIC — Academic Formula
+   อ้างอิง: Rafael Lucas et al. (2021)
+════════════════════════════════════════ */
+function getFlameType(r) {
+  if (r < 0.95) return 'carb';
+  if (r > 1.05) return 'oxid';
+  return 'neut';
+}
+
+/**
+ * lerp(a, b, t) — linear interpolation
+ * ใช้คำนวณอุณหภูมิโดยประมาณตาม ratio
+ */
+function lerp(a, b, t) { return a + (b - a) * Math.max(0, Math.min(1, t)); }
+
+function calcTemperature(r) {
+  if (r < 0.95) {
+    // Carburizing: อุณหภูมิต่ำกว่า (2,600–2,800°C ตามปริมาณ excess C₂H₂)
+    return Math.round(lerp(2600, 2800, (r - 0.50) / 0.45));
+  } else if (r <= 1.05) {
+    // Near neutral: peak zone (2,800–3,316°C)
+    const t = (r - 0.95) / 0.10;
+    return Math.round(lerp(2800, 3316, t));
+  } else {
+    // Oxidizing: 3,316–3,480°C (excess O₂)
+    return Math.round(lerp(3316, 3480, (r - 1.05) / 0.95));
+  }
+}
+
+/**
+ * calcFlameGeometry — คำนวณขนาดกรวยเปลวไฟสำหรับ SVG
+ * BASE_HEIGHT = 70px (inner cone height)
+ */
+function calcFlameGeometry(r) {
+  const BASE_H = 70, BASE_W = 70;
+  const innerLen = BASE_H;
+  const innerW   = BASE_W * 0.35;
+
+  // Acetylene feather (มีเฉพาะ Carburizing)
+  const featherLen = r < 0.95 ? BASE_H * (0.95 - r) * 5 : 0;
+
+  // Outer envelope
+  const outerLen = innerLen + featherLen + BASE_H * 0.6;
+  const outerW   = BASE_W * 0.75;
+
+  // Oxidizing: inner cone แหลมและสั้นกว่า
+  const oxidFactor = r > 1.05 ? Math.max(0.6, 1 - (r - 1.05) * 0.5) : 1;
+
+  return {
+    innerLen: innerLen * oxidFactor,
+    innerW,
+    featherLen,
+    outerLen,
+    outerW,
+  };
+}
+
+/* ════════════════════════════════════════
+   RENDER FLAME
+════════════════════════════════════════ */
+function renderFlame(r, svgId, cx, cy, scale) {
+  const svg = document.getElementById(svgId);
+  if (!svg) return;
+
+  const type = getFlameType(r);
+  const fd   = FLAME_DATA[type];
+  const geo  = calcFlameGeometry(r);
+  const temp = calcTemperature(r);
+
+  // cx,cy = tip position in SVG coords
+  cx = cx || 130; cy = cy || 170; scale = scale || 1;
+
+  const iLen = geo.innerLen * scale;
+  const iW   = geo.innerW * scale;
+  const fLen = geo.featherLen * scale;
+  const oLen = geo.outerLen * scale;
+  const oW   = geo.outerW * scale;
+
+  // Outer envelope path
+  document.getElementById('outer-envelope').setAttribute('d',
+    `M ${cx} ${cy-iW*0.4} C ${cx+oLen*0.4} ${cy-oW*0.6}, ${cx+oLen*0.8} ${cy-oW*0.35}, ${cx+oLen} ${cy}
+     C ${cx+oLen*0.8} ${cy+oW*0.35}, ${cx+oLen*0.4} ${cy+oW*0.6}, ${cx} ${cy+iW*0.4}`
+  );
+  document.getElementById('outer-envelope').setAttribute('fill', fd.outerColor);
+  document.getElementById('outer-envelope').setAttribute('opacity', fd.outerOpacity);
+
+  // Mid flame layer (yellow zone between outer and inner cone)
+  const midEl = document.getElementById('mid-layer');
+  if (midEl) {
+    const mLen = (oLen + iLen) * 0.5;
+    const mW   = oW * 0.62;
+    midEl.setAttribute('d',
+      `M ${cx} ${cy-iW*0.42} C ${cx+mLen*0.45} ${cy-mW*0.55}, ${cx+mLen*0.82} ${cy-mW*0.28}, ${cx+mLen} ${cy}
+       C ${cx+mLen*0.82} ${cy+mW*0.28}, ${cx+mLen*0.45} ${cy+mW*0.55}, ${cx} ${cy+iW*0.42}`
+    );
+    midEl.setAttribute('fill', fd.midColor || '#FFB300');
+    midEl.setAttribute('opacity', fd.midOpacity || 0.4);
+  }
+
+  // Acetylene feather
+  const featherEl = document.getElementById('acetylene-feather');
+  if (fLen > 2) {
+    featherEl.style.display = '';
+    featherEl.setAttribute('d',
+      `M ${cx} ${cy-iW*0.3} C ${cx+fLen*0.5} ${cy-iW*0.2}, ${cx+fLen*0.8} ${cy-iW*0.15}, ${cx+fLen} ${cy}
+       C ${cx+fLen*0.8} ${cy+iW*0.15}, ${cx+fLen*0.5} ${cy+iW*0.2}, ${cx} ${cy+iW*0.3}`
+    );
+  } else {
+    featherEl.style.display = 'none';
+  }
+
+  // Inner cone
+  document.getElementById('inner-cone').setAttribute('d',
+    `M ${cx} ${cy-iW*0.5} C ${cx+iLen*0.5} ${cy-iW*0.35}, ${cx+iLen*0.85} ${cy-iW*0.15}, ${cx+iLen} ${cy}
+     C ${cx+iLen*0.85} ${cy+iW*0.15}, ${cx+iLen*0.5} ${cy+iW*0.35}, ${cx} ${cy+iW*0.5}`
+  );
+  document.getElementById('inner-cone').setAttribute('fill', fd.innerColor);
+
+  document.getElementById('inner-glow').setAttribute('d',
+    `M ${cx+5} ${cy-iW*0.35} C ${cx+iLen*0.45} ${cy-iW*0.2}, ${cx+iLen*0.8} ${cy-iW*0.1}, ${cx+iLen-5} ${cy}
+     C ${cx+iLen*0.8} ${cy+iW*0.1}, ${cx+iLen*0.45} ${cy+iW*0.2}, ${cx+5} ${cy+iW*0.35}`
+  );
+
+  // Hottest point
+  document.getElementById('hottest-point').setAttribute('cx', cx + iLen);
+  document.getElementById('hottest-point').setAttribute('cy', cy);
+
+  // Temp annotation
+  document.getElementById('temp-line').setAttribute('x1', cx+iLen);
+  document.getElementById('temp-line').setAttribute('x2', cx+iLen);
+  document.getElementById('temp-line').setAttribute('y1', cy-8);
+  document.getElementById('temp-line').setAttribute('y2', cy-45);
+  document.getElementById('temp-ann').setAttribute('x', cx+iLen-20);
+  document.getElementById('temp-ann').textContent = temp.toLocaleString()+'°C';
+
+  // Glow ambient
+  document.getElementById('glow-ambient').setAttribute('cx', cx + oLen*0.5);
+  document.getElementById('glow-ambient').setAttribute('rx', oLen*0.55);
+  document.getElementById('glow-ambient').setAttribute('stroke', fd.glowColor);
+
+  // Feather label
+  const lblFeather = document.getElementById('lbl-feather');
+  if (lblFeather) {
+    lblFeather.style.display = fLen > 2 ? '' : 'none';
+    lblFeather.setAttribute('x', cx + fLen*0.4);
+  }
+
+  // Outer label
+  const lblOuter = document.getElementById('lbl-outer');
+  if (lblOuter) {
+    lblOuter.setAttribute('x', cx + oLen*0.7);
+    lblOuter.setAttribute('y', cy - oW*0.4 - 10);
+  }
+}
+
+/* ════════════════════════════════════════
+   SLIDER HANDLER
+════════════════════════════════════════ */
+function onSliderInput(el) {
+  ratio = parseInt(el.value) / 100;
+
+  // Check snap zone (neutral)
+  if (Math.abs(ratio - 1.0) < 0.04) {
+    ratio = 1.0;
+    el.value = 100;
+    el.classList.add('snapping');
+    setTimeout(() => el.classList.remove('snapping'), 400);
+  }
+
+  updateSliderTrack(el, (ratio - 0.5) / 1.5 * 100);
+  updateFlameUI();
+  trackExploration();
+}
+
+function updateSliderTrack(el, pct) {
+  el.style.setProperty('--pct', Math.max(0, Math.min(100, pct)) + '%');
+}
+
+function snapTo(r) {
+  ratio = r;
+  const sl = document.getElementById('ratio-slider');
+  sl.value = Math.round(r * 100);
+  updateSliderTrack(sl, (r - 0.5) / 1.5 * 100);
+  updateFlameUI();
+}
+
+function updateFlameUI() {
+  const type = getFlameType(ratio);
+  const fd = FLAME_DATA[type];
+  const temp = calcTemperature(ratio);
+
+  // ratio display
+  document.getElementById('ratio-val').textContent = ratio.toFixed(2);
+
+  // temperature counter animation
+  animateCounter('temp-val', temp);
+
+  // badge
+  const badge = document.getElementById('flame-badge');
+  badge.style.cssText = badge.style.cssText.replace(/background[^;]+;|color[^;]+;|border-color[^;]+;/g, '');
+  badge.setAttribute('style', fd.badge);
+  badge.textContent = fd.name + ' (' + fd.nameEn + ')';
+
+  // description
+  document.getElementById('flame-desc').innerHTML = fd.desc;
+
+  // usage tags
+  const tagsCont = document.getElementById('usage-tags');
+  tagsCont.innerHTML = fd.use.map((u, i) =>
+    `<span class="tag ${fd.useOk[i] ? 'ok' : 'no'}">${u}</span>`
+  ).join('');
+
+  // zone bar highlight
+  document.getElementById('z-carb').classList.toggle('active', type==='carb');
+  document.getElementById('z-neut').classList.toggle('active', type==='neut');
+  document.getElementById('z-oxid').classList.toggle('active', type==='oxid');
+
+  // render SVG
+  renderFlame(ratio, 'flame-svg');
+}
+
+/* Counter animation */
+let counterTimer = null;
+function animateCounter(id, target) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const start = parseInt(el.textContent.replace(/,/g,'')) || 3316;
+  const diff = target - start;
+  const steps = 20;
+  let step = 0;
+  clearInterval(counterTimer);
+  counterTimer = setInterval(() => {
+    step++;
+    const val = Math.round(start + diff * (step / steps));
+    el.textContent = val.toLocaleString();
+    if (step >= steps) { clearInterval(counterTimer); el.textContent = target.toLocaleString(); }
+  }, 8);
+}
+
+/* Track which zones explored */
+function trackExploration() {
+  const type = getFlameType(ratio);
+  exploredZones.add(type);
+  const pct = (exploredZones.size / 3) * 50; // 50% for exploration
+  document.getElementById('prog-fill').style.width = pct + '%';
+  document.getElementById('prog-label').textContent =
+    `สำรวจเปลวไฟแล้ว ${exploredZones.size}/3 ชนิด ` +
+    (exploredZones.size === 3 ? '✅ ลองทำ Quiz ได้เลย!' : '— ลองเลื่อน slider ไปแต่ละโซน');
+}
+
+/* ════════════════════════════════════════
+   COMPARE MODE
+════════════════════════════════════════ */
+function toggleCompare() {
+  compareMode = !compareMode;
+  document.getElementById('compare-btn').classList.toggle('active', compareMode);
+  document.getElementById('compare-btn').textContent =
+    compareMode ? '❌ ออกจาก Compare Mode' : '🔄 เปรียบเทียบ 2 เปลวไฟ (Compare Mode)';
+
+  document.getElementById('flame-svg').style.display = compareMode ? 'none' : '';
+  document.getElementById('compare-container').style.display = compareMode ? 'flex' : 'none';
+  document.getElementById('compare-selects').classList.toggle('show', compareMode);
+
+  if (compareMode) renderCompareMini();
+}
+
+function updateCompare() { renderCompareMini(); }
+
+function renderCompareMini() {
+  const ratioL = parseFloat(document.getElementById('sel-left').value);
+  const ratioR = parseFloat(document.getElementById('sel-right').value);
+  const typeL = getFlameType(ratioL), typeR = getFlameType(ratioR);
+  const fdL = FLAME_DATA[typeL], fdR = FLAME_DATA[typeR];
+
+  // Build mini SVGs
+  ['left','right'].forEach((side, i) => {
+    const r = i===0 ? ratioL : ratioR;
+    const fd = i===0 ? fdL : fdR;
+    const temp = calcTemperature(r);
+    const geo = calcFlameGeometry(r);
+    const el = document.getElementById('flame-'+side);
+    const cx=80, cy=160, scale=0.85;
+    const iLen = geo.innerLen*scale, iW=geo.innerW*scale;
+    const fLen = geo.featherLen*scale;
+    const oLen = geo.outerLen*scale, oW=geo.outerW*scale;
+
+    el.innerHTML = `
+      <rect width="250" height="340" fill="#0d0d1a"/>
+      <text x="125" y="24" text-anchor="middle" fill="${i===0?'#FFB06B':'#90CAFF'}"
+        font-size="12" font-weight="bold" font-family="sans-serif">${fd.name}</text>
+      <!-- Outer envelope -->
+      <path d="M ${cx} ${cy-iW*.4} C ${cx+oLen*.4} ${cy-oW*.6},
+        ${cx+oLen*.8} ${cy-oW*.35}, ${cx+oLen} ${cy}
+        C ${cx+oLen*.8} ${cy+oW*.35}, ${cx+oLen*.4} ${cy+oW*.6}, ${cx} ${cy+iW*.4}"
+        fill="${fd.outerColor}" opacity="${fd.outerOpacity}"/>
+      <!-- Mid layer (yellow zone) -->
+      <path d="M ${cx} ${cy-iW*.42} C ${cx+(oLen+iLen)*.5*.45} ${cy-oW*.62*.55},
+        ${cx+(oLen+iLen)*.5*.82} ${cy-oW*.62*.28}, ${cx+(oLen+iLen)*.5} ${cy}
+        C ${cx+(oLen+iLen)*.5*.82} ${cy+oW*.62*.28}, ${cx+(oLen+iLen)*.5*.45} ${cy+oW*.62*.55}, ${cx} ${cy+iW*.42}"
+        fill="${fd.midColor||'#FFB300'}" opacity="${fd.midOpacity||0.38}"/>
+      ${fLen>2 ? `<path d="M ${cx} ${cy-iW*.3}
+        C ${cx+fLen*.5} ${cy-iW*.2}, ${cx+fLen*.8} ${cy-iW*.15}, ${cx+fLen} ${cy}
+        C ${cx+fLen*.8} ${cy+iW*.15}, ${cx+fLen*.5} ${cy+iW*.2}, ${cx} ${cy+iW*.3}"
+        fill="#FFEB3B" opacity=".5"/>` : ''}
+      <!-- Inner cone -->
+      <path d="M ${cx} ${cy-iW*.5} C ${cx+iLen*.5} ${cy-iW*.35},
+        ${cx+iLen*.85} ${cy-iW*.15}, ${cx+iLen} ${cy}
+        C ${cx+iLen*.85} ${cy+iW*.15}, ${cx+iLen*.5} ${cy+iW*.35}, ${cx} ${cy+iW*.5}"
+        fill="${fd.innerColor}" opacity=".95"/>
+      <!-- Nozzle tip (copper) -->
+      <rect x="5" y="${cy-14}" width="78" height="28" rx="6" fill="#374151"/>
+      <polygon points="78,${cy-10} ${cx+2},${cy-10} ${cx+2},${cy+10} 78,${cy+10}" fill="#B87333" stroke="#7A4A1E" stroke-width="1"/>
+      <rect x="76" y="${cy-7}" width="10" height="14" rx="2" fill="#9CA3AF"/>
+      <!-- Temp -->
+      <text x="125" y="300" text-anchor="middle" fill="#FFD700"
+        font-size="18" font-weight="bold" font-family="Courier New">${temp.toLocaleString()}°C</text>
+      <text x="125" y="318" text-anchor="middle" fill="#888" font-size="10"
+        font-family="sans-serif">ratio = ${r.toFixed(2)}</text>`;
+  });
+}
+
+/* ════════════════════════════════════════
+   TAB SWITCH
+════════════════════════════════════════ */
+function switchTab(tab) {
+  currentTab = tab;
+  ['explore','theory','quiz'].forEach(t => {
+    document.getElementById('tab-'+t).classList.toggle('active', t===tab);
+  });
+  document.querySelectorAll('.tab-btn').forEach((b,i) => {
+    b.classList.toggle('active', ['explore','theory','quiz'][i]===tab);
+  });
+  if (tab==='quiz') initQuizUI();
+}
+
+/* ════════════════════════════════════════
+   QUIZ
+════════════════════════════════════════ */
+function initQuizUI() {
+  quizAnswers = {};
+  quizChecked = false;
+  document.getElementById('quiz-score').textContent = '0';
+  const grid = document.getElementById('quiz-grid');
+  grid.innerHTML = '';
+
+  // Shuffle questions
+  const questions = [...QUIZ_DATA].sort(()=>Math.random()-.5);
+
+  questions.forEach((q, idx) => {
+    const card = document.createElement('div');
+    card.className = 'quiz-card';
+    card.dataset.correct = q.correct;
+    card.dataset.idx = idx;
+
+    const opts = ['carb','neut','oxid'];
+    card.innerHTML = `
+      <div class="metal-name">${q.metal}</div>
+      <div class="metal-hint">💡 ${q.hint}</div>
+      <div class="quiz-options">
+        ${opts.map(o => `
+          <div class="quiz-opt" data-val="${o}" data-idx="${idx}"
+            onclick="selectOpt(this, ${idx}, '${o}', '${q.correct}', '${q.reason}')">
+            ${{carb:'🔴 เปลวลด',neut:'🔵 เปลวกลาง',oxid:'🟡 เปลวเพิ่ม'}[o]}
+          </div>`).join('')}
+      </div>
+      <div class="quiz-reason" style="font-size:11px;color:var(--green);margin-top:6px;display:none"></div>`;
+    grid.appendChild(card);
+  });
+}
+
+function selectOpt(el, idx, val, correct, reason) {
+  if (quizChecked) return;
+  quizAnswers[idx] = val;
+
+  // Highlight selected
+  el.closest('.quiz-card').querySelectorAll('.quiz-opt').forEach(o => {
+    o.classList.toggle('selected-opt', o.dataset.val === val);
+  });
+  updateQuizScore();
+}
+
+function updateQuizScore() {
+  const answered = Object.keys(quizAnswers).length;
+  document.getElementById('quiz-score').textContent = answered;
+}
+
+function checkAllQuiz() {
+  if (Object.keys(quizAnswers).length < QUIZ_DATA.length) {
+    alert('กรุณาเลือกคำตอบให้ครบทุกข้อก่อนตรวจ');
+    return;
+  }
+  quizChecked = true;
+  let correct = 0;
+  document.querySelectorAll('.quiz-card').forEach(card => {
+    const idx = parseInt(card.dataset.idx);
+    const ans = quizAnswers[idx];
+    const rightAns = card.dataset.correct;
+    const ok = ans === rightAns;
+    if (ok) correct++;
+
+    card.querySelectorAll('.quiz-opt').forEach(o => {
+      if (o.dataset.val === rightAns) o.classList.add('correct-opt');
+      else if (o.dataset.val === ans && !ok) o.classList.add('wrong-opt');
+    });
+
+    const reason = card.querySelector('.quiz-reason');
+    const q = QUIZ_DATA.find(q => q.correct === rightAns);
+    if (reason && q) {
+      reason.style.display = '';
+      reason.style.color = ok ? 'var(--green)' : 'var(--red)';
+      reason.textContent = (ok ? '✅ ถูกต้อง! ' : '❌ ไม่ถูกต้อง — ') + q.reason;
+    }
+  });
+
+  document.getElementById('quiz-score').textContent = correct;
+  const pct = Math.round(correct/QUIZ_DATA.length*100);
+  const progTotal = 50 + pct*0.5;
+  document.getElementById('prog-fill').style.width = progTotal+'%';
+  document.getElementById('prog-label').textContent =
+    `Quiz: ตอบถูก ${correct}/${QUIZ_DATA.length} (${pct}%)`;
+
+  if (pct >= 67) setTimeout(() => showModal(correct), 500);
+}
+
+function resetQuiz() { initQuizUI(); }
+
+/* ════════════════════════════════════════
+   MODAL
+════════════════════════════════════════ */
+function showModal(score) {
+  const pct = Math.round(score/QUIZ_DATA.length*100);
+  document.getElementById('modal-score').textContent = `${score}/${QUIZ_DATA.length}`;
+  document.getElementById('modal-title').textContent = pct===100 ? 'ยอดเยี่ยม! 🌟' : 'ดีมาก! 👍';
+  document.getElementById('modal-msg').textContent =
+    pct===100 ? 'เลือกเปลวไฟได้ถูกต้องทุกโลหะ!' : `ทำได้ ${pct}% — ลองทบทวนอีกครั้ง`;
+  document.getElementById('modal').classList.add('show');
+  if (pct >= 80) launchConfetti();
+}
+function closeModal() { document.getElementById('modal').classList.remove('show'); }
+function goToM3() { closeModal(); window.location.href = 'M3_OAW_Technique.html'; }
+
+function launchConfetti() {
+  const colors = ['#C55A11','#2E75B6','#FFD700','#00CC88','#FF6B6B','#FF9800'];
+  for (let i = 0; i < 90; i++) {
+    const d = document.createElement('div');
+    const size = 6 + Math.random() * 7;
+    const dur  = 1.4 + Math.random() * 1.8;
+    const left = Math.random() * 100;
+    const rot  = Math.random() * 360;
+    d.style.cssText = [
+      'position:fixed','top:-12px',`left:${left}vw`,
+      `width:${size}px`,`height:${size}px`,
+      `background:${colors[Math.floor(Math.random()*colors.length)]}`,
+      `border-radius:${Math.random()>.5?'50%':'3px'}`,
+      'pointer-events:none','z-index:9999',
+      `transform:rotate(${rot}deg)`,
+      `animation:confFall ${dur}s ease-in forwards`
+    ].join(';');
+    document.body.appendChild(d);
+    setTimeout(() => d.remove(), (dur + 0.5) * 1000);
+  }
+}
+</script>
+
+<!-- ═══════ OAW DEFECTS KNOWLEDGE SECTION ═══════ -->
+
+<style>
+.def-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px;margin-top:12px}
+.def-card{background:#161B22;border:1px solid #30363D;border-radius:10px;padding:14px 16px}
+.def-card-hdr{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.def-iso{font-size:10px;padding:2px 7px;border-radius:10px;font-weight:700;font-family:monospace}
+.def-name-en{font-size:14px;font-weight:700;color:#E6EDF3}
+.def-name-th{font-size:12px;color:#8B949E;margin-top:2px}
+.def-desc{font-size:12px;color:#C9D1D9;margin:6px 0 8px;line-height:1.5}
+.def-table{width:100%;border-collapse:collapse;font-size:11px;margin-top:6px}
+.def-table th{background:#21262D;color:#8B949E;padding:4px 8px;text-align:left;border:1px solid #30363D}
+.def-table td{padding:4px 8px;border:1px solid #21262D;color:#C9D1D9;vertical-align:top}
+.def-table tr:nth-child(even) td{background:#0D1117}
+.def-svg-wrap{display:flex;justify-content:center;margin:8px 0}
+.def-proc-badge{display:inline-block;font-size:10px;padding:2px 7px;border-radius:10px;margin:2px;font-weight:600}
+.def-section-title{font-size:13px;font-weight:700;color:#8B949E;text-transform:uppercase;letter-spacing:1px;margin:18px 0 6px;padding-bottom:4px;border-bottom:1px solid #21262D}
+.iso-1{background:#3D1A1A;color:#FF7B72}
+.iso-2{background:#1A2A1A;color:#3FB950}
+.iso-3{background:#1A1A3D;color:#79C0FF}
+.iso-4{background:#2A1A2A;color:#D2A8FF}
+.iso-5{background:#2A2A1A;color:#E3B341}
+.iso-6{background:#1A2A2A;color:#56D364}
+</style>
+
+</body>
+</html>

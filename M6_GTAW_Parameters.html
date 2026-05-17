@@ -1,0 +1,1870 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>M6 – GTAW/TIG พารามิเตอร์การเชื่อม</title>
+<style>
+:root{
+  --bg:#0D1117;--card:#161B22;--border:#30363D;--text:#C9D1D9;
+  --sub:#8B949E;--acc:#79C0FF;--acc2:#3FB950;--acc3:#FF7B72;
+  --acc4:#D2A8FF;--warn:#E3B341;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'Segoe UI',sans-serif;min-height:100vh}
+a{color:var(--acc);text-decoration:none}
+
+/* NAV */
+nav{background:#010409;border-bottom:1px solid var(--border);padding:10px 16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+nav .brand{font-weight:700;color:#fff;font-size:15px;margin-right:8px}
+nav a{padding:4px 10px;border-radius:6px;font-size:13px;color:var(--sub);transition:.2s}
+nav a:hover{background:var(--border);color:var(--text)}
+nav a.active{background:var(--acc4);color:#000;font-weight:600}
+
+/* HERO */
+.hero{background:linear-gradient(135deg,#1a1040 0%,#0D1117 60%);border-bottom:1px solid var(--border);padding:24px 20px 20px}
+.hero h1{font-size:22px;color:var(--acc4);margin-bottom:4px}
+.hero p{color:var(--sub);font-size:14px}
+
+/* TABS */
+.tabs{display:flex;gap:4px;padding:16px 16px 0;background:var(--bg);border-bottom:1px solid var(--border)}
+.tab{padding:8px 18px;border-radius:8px 8px 0 0;font-size:13px;cursor:pointer;color:var(--sub);border:1px solid transparent;border-bottom:none;transition:.2s}
+.tab:hover{background:var(--card)}
+.tab.on{background:var(--card);color:var(--acc4);border-color:var(--border);font-weight:600}
+
+/* PANEL */
+.panel{display:none;padding:20px 16px}
+.panel.on{display:block}
+
+/* CARDS */
+.card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px;margin-bottom:14px}
+.card h3{font-size:14px;color:var(--acc4);margin-bottom:10px}
+
+/* DUAL GRID */
+.dual{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:640px){.dual{grid-template-columns:1fr}}
+.triple{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+@media(max-width:700px){.triple{grid-template-columns:1fr}}
+
+/* SLIDER */
+.slider-wrap{margin:10px 0}
+.slider-wrap label{font-size:13px;color:var(--sub);display:flex;justify-content:space-between}
+.slider-wrap label span{color:var(--acc4);font-weight:700}
+input[type=range]{width:100%;accent-color:var(--acc4);margin:6px 0}
+
+/* SVG BEADS */
+.bead-svg{width:100%;border-radius:8px;background:#0a0a12}
+
+/* BUTTONS */
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.btn{padding:6px 14px;border-radius:6px;border:1px solid var(--border);background:var(--card);color:var(--text);font-size:13px;cursor:pointer;transition:.2s}
+.btn:hover{border-color:var(--acc4)}
+.btn.on{background:var(--acc4);color:#000;border-color:var(--acc4);font-weight:600}
+
+/* REFERENCE TABLE */
+table{width:100%;border-collapse:collapse;font-size:12px;margin-top:8px}
+th{background:#1c1430;color:var(--acc4);padding:7px 10px;text-align:left}
+td{padding:6px 10px;border-bottom:1px solid var(--border);color:var(--text)}
+tr:hover td{background:#1a1a2e}
+
+/* QUIZ */
+.q-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px;margin-bottom:12px}
+.q-card .qnum{font-size:11px;color:var(--sub);margin-bottom:4px}
+.q-card .qtxt{font-size:14px;margin-bottom:10px;font-weight:500}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media(max-width:500px){.opts{grid-template-columns:1fr}}
+.opt{padding:8px 12px;border-radius:7px;border:1px solid var(--border);cursor:pointer;font-size:13px;transition:.2s}
+.opt:hover{border-color:var(--acc4);background:#1c1430}
+.opt.correct{background:#0d2818;border-color:var(--acc2);color:var(--acc2)}
+.opt.wrong{background:#2d1010;border-color:var(--acc3);color:var(--acc3)}
+.q-exp{margin-top:8px;padding:8px 10px;border-radius:6px;background:#111;font-size:12px;color:var(--sub);display:none}
+.q-exp.show{display:block}
+
+/* PROGRESS BAR */
+.pbar-wrap{margin:8px 0}
+.pbar-label{display:flex;justify-content:space-between;font-size:12px;color:var(--sub);margin-bottom:4px}
+.pbar{height:8px;background:#1c1c2a;border-radius:4px;overflow:hidden}
+.pbar-fill{height:100%;border-radius:4px;transition:.5s}
+
+/* RESULT BOX */
+#q6-result{display:none;background:var(--card);border:1px solid var(--acc4);border-radius:10px;padding:20px;margin-top:16px;text-align:center}
+#q6-result h3{color:var(--acc4);font-size:20px;margin-bottom:8px}
+#q6-result p{color:var(--sub);font-size:14px}
+
+/* TUNGSTEN CHIPS */
+.w-chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.w-chip{padding:6px 14px;border-radius:20px;font-size:12px;font-weight:600;cursor:pointer;transition:.2s;border:2px solid transparent}
+.w-chip:hover{opacity:.85}
+.w-chip.on{border-color:#fff}
+
+/* TIP SVG */
+#tip-svg{width:160px;display:block;margin:0 auto}
+
+/* INFO BOX */
+.info-box{background:#0f1420;border-left:3px solid var(--acc4);border-radius:0 6px 6px 0;padding:10px 14px;font-size:13px;color:var(--text);margin:10px 0;line-height:1.7}
+
+/* CONFETTI */
+@keyframes confFall{
+  0%{transform:translateY(-10px) rotate(0deg);opacity:1}
+  100%{transform:translateY(110vh) rotate(720deg);opacity:0}
+}
+</style>
+</head>
+<body>
+<div style="background:#0f0a1a;border:1px solid #D2A8FF55;border-radius:8px;padding:10px 14px;margin:10px 16px 0">
+  <span style="font-size:11px;color:#D2A8FF;font-weight:700">📋 ผลลัพธ์การเรียนรู้ รายวิชา 30103-2004 เทคโนโลยีการเชื่อม (M6 GTAW)</span>
+  <div style="margin-top:6px"><span style="display:inline-block;margin:3px 4px;padding:3px 9px;border-radius:12px;background:#1c1430;border:1px solid #D2A8FF44;font-size:11px;color:#C9D1D9"><span style="color:#D2A8FF">CLO1</span> ทักษะ: เชื่อม GTAW/TIG ตามมาตรฐาน ASME/AWS</span><span style="display:inline-block;margin:3px 4px;padding:3px 9px;border-radius:12px;background:#1c1430;border:1px solid #D2A8FF44;font-size:11px;color:#C9D1D9"><span style="color:#D2A8FF">CLO2</span> วิเคราะห์จุดบกพร่อง วิธีแก้ไข</span><span style="display:inline-block;margin:3px 4px;padding:3px 9px;border-radius:12px;background:#1c1430;border:1px solid #D2A8FF44;font-size:11px;color:#C9D1D9"><span style="color:#D2A8FF">CLO3</span> เลือกชนิดขั้วและทังสเตน</span></div>
+</div>
+
+<nav>
+  <span class="brand">⚡ OAW/AW Lab</span>
+  <a href="M1_OAW_Equipment.html">M1</a>
+  <a href="M2_OAW_Flame.html">M2</a>
+  <a href="M3_OAW_Technique.html">M3</a>
+  <a href="M4_SMAW_Parameters.html">M4</a>
+  <a href="M5_GMAW_Parameters.html">M5</a>
+  <a href="M6_GTAW_Parameters.html" class="active">M6</a>
+</nav>
+
+<div class="hero">
+  <h1>M6 – GTAW / TIG พารามิเตอร์การเชื่อม</h1>
+  <p>Gas Tungsten Arc Welding · ทังสเตน · กระแส · ระยะอารก · ความเร็ว · แก๊สป้องกัน</p>
+</div>
+
+<div class="tabs">
+  <div class="tab on" onclick="showTab('equip')">🔩 อุปกรณ์</div>
+  <div class="tab" onclick="showTab('tungsten')">⚡ ทังสเตน</div>
+  <div class="tab" onclick="showTab('current')">🔋 กระแส/ขั้ว</div>
+  <div class="tab" onclick="showTab('arc')">📏 ระยะอารก/ความเร็ว</div>
+  <div class="tab" onclick="showTab('gas')">💨 แก๊สป้องกัน</div>
+  <div class="tab" onclick="showTab('quiz')">📝 แบบทดสอบ</div>
+  <div class="tab" onclick="showTab('defects6')">⚠️ จุดบกพร่อง</div>
+</div>
+
+<!-- ═══════════════ TAB: EQUIP ═══════════════ -->
+<div class="panel on" id="tab-equip">
+  <div class="card">
+    <h3>⚙️ ส่วนประกอบระบบ GTAW</h3>
+    <svg id="equip6-svg" viewBox="0 0 500 330" class="bead-svg" style="max-width:500px;display:block;margin:0 auto"></svg>
+    <div id="equip6-info" class="info-box" style="margin-top:12px">คลิกส่วนประกอบเพื่อดูรายละเอียด</div>
+  </div>
+  <div class="card">
+    <h3>📋 ข้อมูลส่วนประกอบ</h3>
+    <table>
+      <tr><th>ชื่อ</th><th>หน้าที่</th></tr>
+      <tr><td>แหล่งจ่ายไฟ (CC)</td><td>จ่ายกระแสคงที่ ป้องกันความร้อนสะสมบนทังสเตน</td></tr>
+      <tr><td>หัวเชื่อม (Torch)</td><td>จ่ายกระแส + แก๊สป้องกัน + ยึดทังสเตน</td></tr>
+      <tr><td>ลวดทังสเตน</td><td>อิเล็กโทรดไม่หลอมละลาย สร้างอารก</td></tr>
+      <tr><td>ลวดเติม (Filler Rod)</td><td>เติมโลหะเชื่อม ป้อนมือด้วยมือ</td></tr>
+      <tr><td>ถังแก๊ส + เรกูเลเตอร์</td><td>จ่ายแก๊สอาร์กอน/ฮีเลียม ปรับ Flow Rate</td></tr>
+      <tr><td>สาย Work (Ground)</td><td>ต่อกับชิ้นงาน ครบวงจรไฟ</td></tr>
+      <tr><td>Foot Pedal / HF Start</td><td>เปิด-ปิดกระแส + ควบคุมความร้อน</td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- ═══════════════ TAB: TUNGSTEN ═══════════════ -->
+<div class="panel" id="tab-tungsten">
+  <div class="card">
+    <h3>🟢 ชนิดลวดทังสเตน</h3>
+    <p style="font-size:13px;color:var(--sub);margin-bottom:10px">คลิกสีปลายลวดเพื่อดูคุณสมบัติ</p>
+    <div class="w-chips" id="w-chips"></div>
+    <svg id="tip-svg" viewBox="0 0 160 220"></svg>
+    <div id="w-info" class="info-box" style="margin-top:12px">เลือกชนิดลวดทังสเตน</div>
+  </div>
+  
+<div class="card" style="margin-top:16px">
+  <h3>📐 รูปทรงปลายทังสเตน — เปรียบเทียบชัดเจน</h3>
+  <p style="font-size:12px;color:var(--sub);margin-bottom:12px">รูปทรงปลายทังสเตน <b>มีผลโดยตรง</b> ต่อรูปร่าง Arc และลักษณะแนวเชื่อม — เลือกผิดทำให้งานพัง</p>
+
+  <!-- SVG Comparison -->
+  <svg viewBox="0 0 440 260" style="width:100%;background:#060A12;border-radius:10px;border:1px solid #30363D" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="wmet" x1="0" x2="1">
+        <stop offset="0%" stop-color="#B0B8C8"/>
+        <stop offset="45%" stop-color="#E8EDF5"/>
+        <stop offset="100%" stop-color="#707888"/>
+      </linearGradient>
+      <linearGradient id="plateg" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#2A3048"/>
+        <stop offset="100%" stop-color="#181E30"/>
+      </linearGradient>
+      <radialGradient id="arcL" cx="50%" cy="100%">
+        <stop offset="0%" stop-color="#A0D0FF" stop-opacity=".9"/>
+        <stop offset="100%" stop-color="#2060A0" stop-opacity="0"/>
+      </radialGradient>
+      <radialGradient id="arcR" cx="50%" cy="100%">
+        <stop offset="0%" stop-color="#A0D0FF" stop-opacity=".7"/>
+        <stop offset="100%" stop-color="#2060A0" stop-opacity="0"/>
+      </radialGradient>
+      <radialGradient id="poolL" cx="50%" cy="30%">
+        <stop offset="0%" stop-color="#ff9e3d"/>
+        <stop offset="100%" stop-color="#7A3A10"/>
+      </radialGradient>
+      <radialGradient id="poolR" cx="50%" cy="30%">
+        <stop offset="0%" stop-color="#ff9e3d"/>
+        <stop offset="100%" stop-color="#7A3A10"/>
+      </radialGradient>
+      <filter id="glowW">
+        <feGaussianBlur stdDeviation="3" result="b"/>
+        <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+      </filter>
+    </defs>
+
+    <!-- Background panels -->
+    <rect width="220" height="260" fill="#060A12"/>
+    <rect x="220" width="220" height="260" fill="#070B14"/>
+    <!-- Divider -->
+    <line x1="220" y1="0" x2="220" y2="260" stroke="#30363D" stroke-width="1.5"/>
+
+    <!-- ══ LEFT: POINTED TIP (DCEN) ══ -->
+    <text x="110" y="18" text-anchor="middle" fill="#79C0FF" font-size="12" font-family="sans-serif" font-weight="700">ปลายแหลม (Pointed)</text>
+    <text x="110" y="32" text-anchor="middle" fill="#8B949E" font-size="9.5" font-family="sans-serif">DCEN • เหล็ก / S.S. / Ti</text>
+
+    <!-- Electrode body LEFT -->
+    <rect x="96" y="38" width="28" height="72" rx="4" fill="url(#wmet)"/>
+    <rect x="97" y="39" width="10" height="70" rx="2" fill="rgba(255,255,255,.15)"/>
+    <!-- Pointed tip LEFT -->
+    <polygon points="96,110 124,110 110,138" fill="url(#wmet)"/>
+    <polygon points="98,112 122,112 110,132" fill="rgba(255,255,255,.12)"/>
+
+    <!-- Narrow arc column LEFT -->
+    <ellipse cx="110" cy="165" rx="14" ry="28" fill="url(#arcL)" opacity=".85">
+      <animate attributeName="opacity" values=".7;1;.7" dur="2s" repeatCount="indefinite"/>
+      <animate attributeName="rx" values="13;15;13" dur="2s" repeatCount="indefinite"/>
+    </ellipse>
+    <!-- Arc column center bright line -->
+    <line x1="110" y1="138" x2="110" y2="185" stroke="#C0E8FF" stroke-width="1.5" opacity=".7">
+      <animate attributeName="opacity" values=".5;.9;.5" dur="1.5s" repeatCount="indefinite"/>
+    </line>
+
+    <!-- Base plate LEFT -->
+    <rect x="45" y="185" width="130" height="35" fill="url(#plateg)" rx="3"/>
+    <!-- Deep narrow weld pool LEFT -->
+    <ellipse cx="110" cy="185" rx="16" ry="14" fill="url(#poolL)"/>
+    <!-- Penetration profile LEFT (deep narrow) -->
+    <ellipse cx="110" cy="198" rx="9" ry="12" fill="#4A2800" opacity=".7"/>
+
+    <!-- Width arrow LEFT -->
+    <line x1="94" y1="208" x2="126" y2="208" stroke="#79C0FF" stroke-width="1.2"/>
+    <polygon points="94,208 100,205 100,211" fill="#79C0FF"/>
+    <polygon points="126,208 120,205 120,211" fill="#79C0FF"/>
+    <text x="110" y="221" text-anchor="middle" fill="#79C0FF" font-size="9" font-family="sans-serif">แคบ</text>
+
+    <!-- Depth arrow LEFT -->
+    <line x1="132" y1="185" x2="132" y2="210" stroke="#3FB950" stroke-width="1.2"/>
+    <polygon points="132,185 129,193 135,193" fill="#3FB950"/>
+    <polygon points="132,210 129,202 135,202" fill="#3FB950"/>
+    <text x="142" y="200" fill="#3FB950" font-size="9" font-family="sans-serif">ลึก</text>
+
+    <!-- Labels LEFT -->
+    <text x="110" y="240" text-anchor="middle" fill="#E6EDF3" font-size="10" font-family="sans-serif" font-weight="700">Arc โฟกัส → เจาะลึก</text>
+    <text x="110" y="253" text-anchor="middle" fill="#8B949E" font-size="8.5" font-family="sans-serif">เหมาะงาน: เหล็ก, S.S., Ti</text>
+
+    <!-- ══ RIGHT: BALLED TIP (AC) ══ -->
+    <text x="330" y="18" text-anchor="middle" fill="#D2A8FF" font-size="12" font-family="sans-serif" font-weight="700">ปลายกลม (Balled)</text>
+    <text x="330" y="32" text-anchor="middle" fill="#8B949E" font-size="9.5" font-family="sans-serif">ACHF (AC) • อลูมิเนียมเท่านั้น</text>
+
+    <!-- Electrode body RIGHT -->
+    <rect x="316" y="38" width="28" height="72" rx="4" fill="url(#wmet)"/>
+    <rect x="317" y="39" width="10" height="70" rx="2" fill="rgba(255,255,255,.15)"/>
+    <!-- Ball tip RIGHT (hemisphere) -->
+    <ellipse cx="330" cy="118" rx="14" ry="14" fill="url(#wmet)"/>
+    <ellipse cx="326" cy="114" rx="6" ry="5" fill="rgba(255,255,255,.2)"/>
+
+    <!-- Wide arc column RIGHT -->
+    <ellipse cx="330" cy="168" rx="32" ry="26" fill="url(#arcR)" opacity=".75">
+      <animate attributeName="opacity" values=".6;.9;.6" dur="2.2s" repeatCount="indefinite"/>
+      <animate attributeName="rx" values="30;35;30" dur="2.2s" repeatCount="indefinite"/>
+    </ellipse>
+    <!-- Cleaning action sparks (AC) -->
+    <circle cx="308" cy="182" r="2" fill="#FFD700" opacity="0">
+      <animate attributeName="opacity" values="0;.8;0" dur="1.8s" begin=".3s" repeatCount="indefinite"/>
+      <animate attributeName="cy" values="190;178;165" dur="1.8s" begin=".3s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="352" cy="178" r="1.5" fill="#FFD700" opacity="0">
+      <animate attributeName="opacity" values="0;.7;0" dur="1.8s" begin=".9s" repeatCount="indefinite"/>
+      <animate attributeName="cy" values="188;175;162" dur="1.8s" begin=".9s" repeatCount="indefinite"/>
+    </circle>
+    <text x="285" y="175" fill="#E3B341" font-size="7.5" font-family="sans-serif">Cleaning↑</text>
+
+    <!-- Base plate RIGHT (aluminum texture) -->
+    <rect x="265" y="185" width="130" height="35" fill="url(#plateg)" rx="3"/>
+    <rect x="265" y="185" width="130" height="35" fill="#3A4868" opacity=".3" rx="3"/>
+    <!-- Oxide layer on surface -->
+    <rect x="265" y="183" width="130" height="4" fill="#6A5A20" opacity=".6" rx="2"/>
+    <text x="330" y="181" text-anchor="middle" fill="#E3B341" font-size="7" font-family="sans-serif">ออกไซด์ Al ถูกทำลาย ↑</text>
+
+    <!-- Shallow wide weld pool RIGHT -->
+    <ellipse cx="330" cy="185" rx="30" ry="8" fill="url(#poolR)"/>
+    <!-- Penetration profile RIGHT (shallow wide) -->
+    <ellipse cx="330" cy="190" rx="20" ry="6" fill="#4A2800" opacity=".6"/>
+
+    <!-- Width arrow RIGHT -->
+    <line x1="300" y1="208" x2="360" y2="208" stroke="#79C0FF" stroke-width="1.2"/>
+    <polygon points="300,208 306,205 306,211" fill="#79C0FF"/>
+    <polygon points="360,208 354,205 354,211" fill="#79C0FF"/>
+    <text x="330" y="221" text-anchor="middle" fill="#79C0FF" font-size="9" font-family="sans-serif">กว้าง</text>
+
+    <!-- Depth arrow RIGHT -->
+    <line x1="365" y1="185" x2="365" y2="196" stroke="#3FB950" stroke-width="1.2"/>
+    <polygon points="365,185 362,193 368,193" fill="#3FB950"/>
+    <polygon points="365,196 362,188 368,188" fill="#3FB950"/>
+    <text x="370" y="192" fill="#3FB950" font-size="9" font-family="sans-serif">ตื้น</text>
+
+    <!-- Labels RIGHT -->
+    <text x="330" y="240" text-anchor="middle" fill="#E6EDF3" font-size="10" font-family="sans-serif" font-weight="700">Arc กว้าง → ทำลายออกไซด์</text>
+    <text x="330" y="253" text-anchor="middle" fill="#8B949E" font-size="8.5" font-family="sans-serif">เหมาะงาน: อลูมิเนียม (AC เท่านั้น)</text>
+  </svg>
+
+  <!-- Detail comparison table -->
+  <table style="margin-top:14px;width:100%">
+    <tr><th style="width:30%">คุณสมบัติ</th><th style="color:#79C0FF">🔺 ปลายแหลม (DCEN)</th><th style="color:#D2A8FF">⭕ ปลายกลม (AC)</th></tr>
+    <tr><td>รูปทรง Arc</td><td>แคบ โฟกัส</td><td>กว้าง กระจาย</td></tr>
+    <tr><td>การเจาะลึก</td><td>ลึกและแคบ ✅</td><td>ตื้นและกว้าง</td></tr>
+    <tr><td>ทำลาย Al-oxide</td><td>❌ ไม่ทำลาย</td><td>✅ ทำลายได้ (AC cleaning action)</td></tr>
+    <tr><td>เหล็ก / S.S. / Ti</td><td>✅ ใช้ได้</td><td>❌ ไม่เหมาะ</td></tr>
+    <tr><td>อลูมิเนียม</td><td>❌ เชื่อมได้แต่มีออกไซด์</td><td>✅ เหมาะสมที่สุด</td></tr>
+    <tr><td>วิธีทำปลาย</td><td>เจียรเป็นกรวย 15–20°</td><td>ปล่อยให้ ball เกิดเองระหว่าง AC welding</td></tr>
+    <tr><td>ความเสถียร</td><td>สูง (ปลายแหลมคงรูป)</td><td>ปานกลาง (ball size ขึ้นกับกระแส)</td></tr>
+  </table>
+
+  <!-- Pro tips -->
+  <div style="margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:10px">
+    <div style="background:#0D1117;border-radius:8px;padding:10px 12px;border-left:3px solid #79C0FF">
+      <div style="font-size:11px;font-weight:700;color:#79C0FF;margin-bottom:5px">🔺 วิธีเจียรปลายแหลม (DCEN)</div>
+      <div style="font-size:11px;color:#C9D1D9;line-height:1.5">
+        1. ใช้ Grinding wheel สะอาด (ไม่ปนสิ่งสกปรก)<br>
+        2. เจียรในทิศตามความยาวลวด (ไม่เจียรขวาง)<br>
+        3. มุมกรวย 15–20° (สำหรับกระแสปกติ)<br>
+        4. ปลายสุดอาจทำ Flat เล็กน้อย ≈ 0.3×∅ (กันปลายแตก)
+      </div>
+    </div>
+    <div style="background:#0D1117;border-radius:8px;padding:10px 12px;border-left:3px solid #D2A8FF">
+      <div style="font-size:11px;font-weight:700;color:#D2A8FF;margin-bottom:5px">⭕ วิธีทำปลายกลม (AC — Al)</div>
+      <div style="font-size:11px;color:#C9D1D9;line-height:1.5">
+        1. ใช้ EWP (บริสุทธิ์) หรือ EWZr — ไม่ใช้ EWTh<br>
+        2. ตัดลวดให้ปลายแบนก่อน (ไม่ต้องเจียร)<br>
+        3. เปิดไฟ AC กระแสต่ำ → Ball จะก่อตัวเอง<br>
+        4. Ball diameter ≈ 1.5×∅ลวด = เหมาะสม
+      </div>
+    </div>
+  </div>
+
+  <!-- Third tip type -->
+  <div style="margin-top:10px;background:#0D1117;border-radius:8px;padding:10px 12px;border-left:3px solid #E3B341">
+    <div style="font-size:11px;font-weight:700;color:#E3B341;margin-bottom:5px">📐 ปลายตัดตรง (Truncated) — สำหรับงาน Precision/Orbital</div>
+    <div style="font-size:11px;color:#C9D1D9;line-height:1.5">เจียรแหลมก่อน แล้วตัดปลายให้แบน Flat ≈ 0.25–0.5×∅ | Arc เสถียรกว่าปลายแหลม ใช้กับ CNC orbital welding กระแสสูง</div>
+  </div>
+</div>
+
+
+<div class="card" style="margin-top:16px;border-left:4px solid #D2A8FF">
+  <h3>🔮 เทคนิคทำปลายทังสเตนให้กลม (Balling the Tip)</h3>
+  <div style="background:#161B22;border-radius:8px;padding:9px 13px;margin-bottom:13px;border-left:3px solid #F85149;font-size:12px;color:#C9D1D9;line-height:1.6">
+    ⚠️ <b style="color:#F85149">ห้ามนำทังสเตนสีเขียวที่ตัดแหลมไปเชื่อมอลูมิเนียมทันที</b> — ปลายจะละลายแหว่งและ Arc ไม่เสถียร ต้องทำ Balling ก่อนเสมอ
+  </div>
+
+  <!-- 4-Step Animated SVG -->
+  <svg viewBox="0 0 480 195" style="width:100%;background:#060A12;border-radius:10px;border:1px solid #30363D;margin-bottom:14px" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="bl_tw" x1="0" x2="1" y1="0" y2="0">
+        <stop offset="0%" stop-color="#4A5568"/><stop offset="45%" stop-color="#CBD5E0"/><stop offset="100%" stop-color="#4A5568"/>
+      </linearGradient>
+      <linearGradient id="bl_torch" x1="0" x2="1" y1="0" y2="0">
+        <stop offset="0%" stop-color="#1C2333"/><stop offset="50%" stop-color="#2D3748"/><stop offset="100%" stop-color="#1C2333"/>
+      </linearGradient>
+      <linearGradient id="bl_cu" x1="0" x2="0" y1="0" y2="1">
+        <stop offset="0%" stop-color="#C0851A"/><stop offset="100%" stop-color="#7A3210"/>
+      </linearGradient>
+      <radialGradient id="bl_ball" cx="38%" cy="30%" r="55%">
+        <stop offset="0%" stop-color="#FFFFFF"/>
+        <stop offset="25%" stop-color="#FFF9C4"/>
+        <stop offset="60%" stop-color="#D2A8FF"/>
+        <stop offset="100%" stop-color="#5A29A0"/>
+      </radialGradient>
+      <radialGradient id="bl_ball_big" cx="38%" cy="30%" r="55%">
+        <stop offset="0%" stop-color="#FFFFFF"/>
+        <stop offset="30%" stop-color="#FFCCCC"/>
+        <stop offset="65%" stop-color="#F85149"/>
+        <stop offset="100%" stop-color="#8B1E1E"/>
+      </radialGradient>
+      <filter id="bl_glow" x="-80%" y="-80%" width="260%" height="260%">
+        <feGaussianBlur stdDeviation="3.5" result="b"/>
+        <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+      </filter>
+      <filter id="bl_arc_glow" x="-100%" y="-60%" width="300%" height="220%">
+        <feGaussianBlur stdDeviation="2.5" result="b"/>
+        <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+      </filter>
+      <filter id="bl_red_glow" x="-80%" y="-80%" width="260%" height="260%">
+        <feGaussianBlur stdDeviation="4" result="b"/>
+        <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+      </filter>
+    </defs>
+
+    <!-- Title bar -->
+    <rect x="0" y="0" width="480" height="22" fill="#0D1117"/>
+    <text x="240" y="14" text-anchor="middle" font-size="11" fill="#8B949E" font-family="monospace" font-weight="bold">── Balling the Tip: 4 ขั้นตอน ──</text>
+
+    <!-- ══════════════ STEP 1: BEVEL ══════════════ -->
+    <g transform="translate(12,26)">
+      <rect x="0" y="0" width="88" height="165" rx="6" fill="#0D1117" stroke="#21262D" stroke-width="1"/>
+      <!-- Step badge -->
+      <rect x="6" y="5" width="76" height="16" rx="4" fill="#1C1033"/>
+      <text x="44" y="16" text-anchor="middle" font-size="9.5" fill="#D2A8FF" font-family="monospace" font-weight="bold">① ปาดมุมก่อน</text>
+      <!-- Torch body -->
+      <rect x="28" y="27" width="32" height="52" rx="5" fill="url(#bl_torch)"/>
+      <rect x="31" y="26" width="5" height="54" rx="2" fill="#3A4A5C" opacity="0.6"/>
+      <rect x="36" y="22" width="16" height="10" rx="3" fill="#2A3A4C"/>
+      <!-- Collet -->
+      <rect x="33" y="79" width="22" height="12" rx="3" fill="#1A2536"/>
+      <rect x="36" y="79" width="16" height="12" rx="2" fill="#243040" stroke="#3A4A60" stroke-width="0.5"/>
+      <!-- Tungsten rod -->
+      <rect x="38" y="91" width="12" height="52" fill="url(#bl_tw)"/>
+      <!-- Beveled tip (trapezoid - not sharp) -->
+      <polygon points="38,143 50,143 48,152 40,152" fill="url(#bl_tw)"/>
+      <!-- Small flat end -->
+      <line x1="40" y1="152" x2="48" y2="152" stroke="#CBD5E0" stroke-width="1.5"/>
+      <!-- Label -->
+      <text x="44" y="162" text-anchor="middle" font-size="8.5" fill="#8B949E" font-family="monospace">ป้านเล็กน้อย</text>
+      <!-- Diameter annotation -->
+      <line x1="10" y1="91" x2="10" y2="143" stroke="#8B949E" stroke-width="0.8" stroke-dasharray="2,2"/>
+      <line x1="7" y1="91" x2="13" y2="91" stroke="#8B949E" stroke-width="0.8"/>
+      <line x1="7" y1="143" x2="13" y2="143" stroke="#8B949E" stroke-width="0.8"/>
+      <text x="5" y="120" text-anchor="middle" font-size="8" fill="#8B949E" font-family="monospace">∅</text>
+    </g>
+
+    <!-- Arrow 1 -->
+    <text x="107" y="112" text-anchor="middle" font-size="18" fill="#3A4A5C">›</text>
+    <text x="107" y="125" text-anchor="middle" font-size="18" fill="#3A4A5C">›</text>
+
+    <!-- ══════════════ STEP 2: STRIKE ARC ══════════════ -->
+    <g transform="translate(116,26)">
+      <rect x="0" y="0" width="88" height="165" rx="6" fill="#0D1117" stroke="#21262D" stroke-width="1"/>
+      <rect x="6" y="5" width="76" height="16" rx="4" fill="#0D1E33"/>
+      <text x="44" y="16" text-anchor="middle" font-size="9.5" fill="#58A6FF" font-family="monospace" font-weight="bold">② จุด Arc + DCEP</text>
+      <!-- Torch body -->
+      <rect x="28" y="27" width="32" height="52" rx="5" fill="url(#bl_torch)"/>
+      <rect x="31" y="26" width="5" height="54" rx="2" fill="#3A4A5C" opacity="0.6"/>
+      <rect x="36" y="22" width="16" height="10" rx="3" fill="#2A3A4C"/>
+      <rect x="33" y="79" width="22" height="12" rx="3" fill="#1A2536"/>
+      <rect x="36" y="79" width="16" height="12" rx="2" fill="#243040" stroke="#3A4A60" stroke-width="0.5"/>
+      <!-- Tungsten rod -->
+      <rect x="38" y="91" width="12" height="45" fill="url(#bl_tw)"/>
+      <polygon points="38,136 50,136 48,144 40,144" fill="url(#bl_tw)"/>
+      <!-- Copper plate -->
+      <rect x="8" y="154" width="72" height="9" rx="2" fill="url(#bl_cu)"/>
+      <text x="44" y="161" text-anchor="middle" font-size="7.5" fill="#F6E05E" font-family="monospace">Cu block</text>
+      <!-- Animated arc column -->
+      <g filter="url(#bl_arc_glow)">
+        <line x1="44" y1="144" x2="44" y2="154" stroke="#58A6FF" stroke-width="4">
+          <animate attributeName="opacity" values="1;0.3;0.9;0.2;1" dur="0.35s" repeatCount="indefinite"/>
+          <animate attributeName="stroke-width" values="4;6;3;5;4" dur="0.35s" repeatCount="indefinite"/>
+        </line>
+        <line x1="44" y1="144" x2="41" y2="154" stroke="#A8D4FF" stroke-width="1.5" opacity="0.5">
+          <animate attributeName="opacity" values="0.5;0;0.4;0;0.5" dur="0.28s" repeatCount="indefinite"/>
+        </line>
+        <line x1="44" y1="144" x2="47" y2="154" stroke="#A8D4FF" stroke-width="1.5" opacity="0.5">
+          <animate attributeName="opacity" values="0.5;0;0.4;0;0.5" dur="0.32s" repeatCount="indefinite"/>
+        </line>
+        <!-- Arc flash on plate -->
+        <circle cx="44" cy="154" r="5" fill="#58A6FF" opacity="0.4">
+          <animate attributeName="r" values="5;8;4;7;5" dur="0.35s" repeatCount="indefinite"/>
+          <animate attributeName="opacity" values="0.4;0.1;0.3;0.1;0.4" dur="0.35s" repeatCount="indefinite"/>
+        </circle>
+      </g>
+      <!-- DCEP indicator -->
+      <text x="70" y="105" font-size="8" fill="#58A6FF" font-family="monospace">+EP</text>
+      <text x="70" y="115" font-size="8" fill="#58A6FF" font-family="monospace">หรือ</text>
+      <text x="70" y="125" font-size="8" fill="#58A6FF" font-family="monospace">AC↑</text>
+    </g>
+
+    <!-- Arrow 2 -->
+    <text x="211" y="112" text-anchor="middle" font-size="18" fill="#3A4A5C">›</text>
+    <text x="211" y="125" text-anchor="middle" font-size="18" fill="#3A4A5C">›</text>
+
+    <!-- ══════════════ STEP 3: BALL FORMING ══════════════ -->
+    <g transform="translate(220,26)">
+      <rect x="0" y="0" width="88" height="165" rx="6" fill="#0D1117" stroke="#21262D" stroke-width="1"/>
+      <rect x="6" y="5" width="76" height="16" rx="4" fill="#0D2218"/>
+      <text x="44" y="16" text-anchor="middle" font-size="9.5" fill="#3FB950" font-family="monospace" font-weight="bold">③ Ball ก่อตัว</text>
+      <!-- Torch body -->
+      <rect x="28" y="27" width="32" height="52" rx="5" fill="url(#bl_torch)"/>
+      <rect x="31" y="26" width="5" height="54" rx="2" fill="#3A4A5C" opacity="0.6"/>
+      <rect x="36" y="22" width="16" height="10" rx="3" fill="#2A3A4C"/>
+      <rect x="33" y="79" width="22" height="12" rx="3" fill="#1A2536"/>
+      <rect x="36" y="79" width="16" height="12" rx="2" fill="#243040" stroke="#3A4A60" stroke-width="0.5"/>
+      <!-- Tungsten rod (shorter as tip is consumed) -->
+      <rect x="38" y="91" width="12" height="42" fill="url(#bl_tw)"/>
+      <!-- Growing ball (animated) -->
+      <circle cx="44" cy="141" r="7" fill="url(#bl_ball)" filter="url(#bl_glow)">
+        <animate attributeName="r" values="3;5;7;8;7;5;7" dur="2.2s" repeatCount="indefinite"/>
+        <animate attributeName="cy" values="136;138;141;143;141;138;141" dur="2.2s" repeatCount="indefinite"/>
+      </circle>
+      <!-- Copper plate -->
+      <rect x="8" y="157" width="72" height="9" rx="2" fill="url(#bl_cu)"/>
+      <!-- Arc below ball -->
+      <line x1="44" y1="148" x2="44" y2="157" stroke="#D2A8FF" stroke-width="2.5">
+        <animate attributeName="opacity" values="0.8;0.2;0.7;0.1;0.8" dur="0.5s" repeatCount="indefinite"/>
+      </line>
+      <!-- Flying sparks -->
+      <circle cx="37" cy="134" r="1.5" fill="#FFF9C4" opacity="0">
+        <animate attributeName="opacity" values="0;1;0" dur="0.7s" begin="0s" repeatCount="indefinite"/>
+        <animate attributeName="cx" values="37;31;25" dur="0.7s" begin="0s" repeatCount="indefinite"/>
+        <animate attributeName="cy" values="134;126;118" dur="0.7s" begin="0s" repeatCount="indefinite"/>
+      </circle>
+      <circle cx="51" cy="136" r="1.5" fill="#FFF9C4" opacity="0">
+        <animate attributeName="opacity" values="0;1;0" dur="0.7s" begin="0.25s" repeatCount="indefinite"/>
+        <animate attributeName="cx" values="51;57;63" dur="0.7s" begin="0.25s" repeatCount="indefinite"/>
+        <animate attributeName="cy" values="136;128;120" dur="0.7s" begin="0.25s" repeatCount="indefinite"/>
+      </circle>
+      <circle cx="44" cy="132" r="1.2" fill="#D2A8FF" opacity="0">
+        <animate attributeName="opacity" values="0;1;0" dur="0.6s" begin="0.4s" repeatCount="indefinite"/>
+        <animate attributeName="cy" values="132;121;110" dur="0.6s" begin="0.4s" repeatCount="indefinite"/>
+      </circle>
+      <circle cx="39" cy="138" r="1" fill="#FFF9C4" opacity="0">
+        <animate attributeName="opacity" values="0;1;0" dur="0.55s" begin="0.6s" repeatCount="indefinite"/>
+        <animate attributeName="cx" values="39;33;27" dur="0.55s" begin="0.6s" repeatCount="indefinite"/>
+        <animate attributeName="cy" values="138;132;124" dur="0.55s" begin="0.6s" repeatCount="indefinite"/>
+      </circle>
+      <!-- Glow halo around forming ball -->
+      <circle cx="44" cy="141" r="12" fill="none" stroke="#D2A8FF" stroke-width="0.8" opacity="0.3">
+        <animate attributeName="r" values="10;14;10" dur="2.2s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" values="0.3;0.1;0.3" dur="2.2s" repeatCount="indefinite"/>
+      </circle>
+    </g>
+
+    <!-- Arrow 3 -->
+    <text x="315" y="112" text-anchor="middle" font-size="18" fill="#3A4A5C">›</text>
+    <text x="315" y="125" text-anchor="middle" font-size="18" fill="#3A4A5C">›</text>
+
+    <!-- ══════════════ STEP 4: CHECK SIZE ══════════════ -->
+    <g transform="translate(324,26)">
+      <rect x="0" y="0" width="148" height="165" rx="6" fill="#0D1117" stroke="#21262D" stroke-width="1"/>
+      <rect x="6" y="5" width="136" height="16" rx="4" fill="#1A1800"/>
+      <text x="74" y="16" text-anchor="middle" font-size="9.5" fill="#E3B341" font-family="monospace" font-weight="bold">④ ตรวจขนาด Ball</text>
+
+      <!-- LEFT: Good ball (≈1×∅) -->
+      <g transform="translate(12,24)">
+        <!-- Tungsten rod -->
+        <rect x="23" y="0" width="12" height="55" fill="url(#bl_tw)"/>
+        <!-- Perfect ball (r≈6 ≈ 1×∅ of rod w=12 → r=6) -->
+        <circle cx="29" cy="63" r="7" fill="url(#bl_ball)" filter="url(#bl_glow)">
+          <animate attributeName="r" values="7;7.5;7" dur="2s" repeatCount="indefinite"/>
+        </circle>
+        <!-- Diameter rod annotation -->
+        <line x1="23" y1="2" x2="13" y2="2" stroke="#8B949E" stroke-width="0.7" stroke-dasharray="2,1.5"/>
+        <line x1="35" y1="2" x2="45" y2="2" stroke="#8B949E" stroke-width="0.7" stroke-dasharray="2,1.5"/>
+        <line x1="13" y1="-2" x2="13" y2="6" stroke="#8B949E" stroke-width="0.8"/>
+        <line x1="45" y1="-2" x2="45" y2="6" stroke="#8B949E" stroke-width="0.8"/>
+        <text x="29" y="4" text-anchor="middle" font-size="7.5" fill="#8B949E" font-family="monospace">∅</text>
+        <!-- Ball diameter annotation -->
+        <line x1="22" y1="63" x2="10" y2="63" stroke="#3FB950" stroke-width="0.8" stroke-dasharray="2,1.5"/>
+        <line x1="36" y1="63" x2="48" y2="63" stroke="#3FB950" stroke-width="0.8" stroke-dasharray="2,1.5"/>
+        <line x1="10" y1="56" x2="10" y2="70" stroke="#3FB950" stroke-width="0.8"/>
+        <line x1="48" y1="56" x2="48" y2="70" stroke="#3FB950" stroke-width="0.8"/>
+        <!-- OK badge -->
+        <rect x="14" y="78" width="30" height="14" rx="4" fill="#1A3A1A"/>
+        <text x="29" y="88" text-anchor="middle" font-size="8.5" fill="#3FB950" font-family="monospace" font-weight="bold">✅ ดี</text>
+        <text x="29" y="100" text-anchor="middle" font-size="7.5" fill="#3FB950" font-family="monospace">≤ 1.5×∅</text>
+        <text x="29" y="109" text-anchor="middle" font-size="7" fill="#8B949E" font-family="monospace">Arc เสถียร</text>
+      </g>
+
+      <!-- Divider -->
+      <line x1="74" y1="26" x2="74" y2="160" stroke="#21262D" stroke-width="1" stroke-dasharray="3,3"/>
+
+      <!-- RIGHT: Too-large ball (>∅) -->
+      <g transform="translate(80,24)">
+        <!-- Tungsten rod -->
+        <rect x="23" y="0" width="12" height="42" fill="url(#bl_tw)"/>
+        <!-- Oversized ball (r≈13 > rod width) -->
+        <circle cx="29" cy="60" r="13" fill="url(#bl_ball_big)" filter="url(#bl_red_glow)">
+          <animate attributeName="r" values="13;14;13" dur="1.2s" repeatCount="indefinite"/>
+        </circle>
+        <!-- Wobble annotation (animated) -->
+        <line x1="29" y1="62" x2="42" y2="68" stroke="#F85149" stroke-width="1.2" stroke-dasharray="2,1">
+          <animate attributeName="x2" values="42;38;44;36;42" dur="1s" repeatCount="indefinite"/>
+          <animate attributeName="y2" values="68;72;66;74;68" dur="1s" repeatCount="indefinite"/>
+        </line>
+        <!-- Warning badge -->
+        <rect x="14" y="80" width="30" height="14" rx="4" fill="#3A1010"/>
+        <text x="29" y="90" text-anchor="middle" font-size="8.5" fill="#F85149" font-family="monospace" font-weight="bold">⚠️ ผิด</text>
+        <text x="29" y="102" text-anchor="middle" font-size="7.5" fill="#F85149" font-family="monospace">&gt; ∅ลวด</text>
+        <text x="29" y="111" text-anchor="middle" font-size="7" fill="#8B949E" font-family="monospace">Ball แกว่ง!</text>
+        <!-- Drop hazard indicator -->
+        <circle cx="40" cy="72" r="2.5" fill="#F85149" opacity="0.8">
+          <animate attributeName="cy" values="72;80;88" dur="1s" repeatCount="indefinite"/>
+          <animate attributeName="opacity" values="0.8;0.4;0" dur="1s" repeatCount="indefinite"/>
+          <animate attributeName="r" values="2.5;2;1" dur="1s" repeatCount="indefinite"/>
+        </circle>
+        <text x="29" y="124" text-anchor="middle" font-size="7" fill="#F85149" font-family="monospace">หลุดร่วงลงบ่อ!</text>
+      </g>
+    </g>
+
+  </svg>
+
+  <!-- 4 Step instruction cards (2x2 grid) -->
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:12px">
+    <div style="background:#161B22;border-radius:8px;padding:10px 12px;border-left:3px solid #D2A8FF">
+      <div style="font-size:11px;font-weight:700;color:#D2A8FF;margin-bottom:4px">① ปาดมุมปลายทังสเตน</div>
+      <div style="font-size:11px;color:#C9D1D9;line-height:1.6">เจียรปลายให้เป็น<b>มุมป้านเล็กน้อย</b> — ไม่ต้องแหลมเปี๊ยบ เพื่อให้ Ball ก่อตัวได้สม่ำเสมอรอบด้าน</div>
+    </div>
+    <div style="background:#161B22;border-radius:8px;padding:10px 12px;border-left:3px solid #58A6FF">
+      <div style="font-size:11px;font-weight:700;color:#58A6FF;margin-bottom:4px">② ตั้งค่าตู้เชื่อม</div>
+      <div style="font-size:11px;color:#C9D1D9;line-height:1.6">ปรับเป็น <b style="color:#58A6FF">DCEP</b> หรือใช้ AC โดยปรับ Balance ให้ฝั่ง <b>Cleaning (%EN)</b> สูงขึ้นชั่วคราว เพื่อทำให้ความร้อนที่ปลายลวดสูงพอ</div>
+    </div>
+    <div style="background:#161B22;border-radius:8px;padding:10px 12px;border-left:3px solid #3FB950">
+      <div style="font-size:11px;font-weight:700;color:#3FB950;margin-bottom:4px">③ จุด Arc สร้างลูกบอล</div>
+      <div style="font-size:11px;color:#C9D1D9;line-height:1.6">กดอาร์คลงบน<b>แผ่นทองแดงหนา</b>หรือเศษ Al หนา แล้วค่อยๆ เพิ่มกระแสขึ้น ปลายทังสเตนจะเริ่มหลอมและหดตัวเป็นทรงกลม</div>
+    </div>
+    <div style="background:#161B22;border-radius:8px;padding:10px 12px;border-left:3px solid #E3B341">
+      <div style="font-size:11px;font-weight:700;color:#E3B341;margin-bottom:4px">④ ตรวจสอบขนาด &amp; ปรับตู้กลับ</div>
+      <div style="font-size:11px;color:#C9D1D9;line-height:1.6">Ball ต้องไม่โตเกิน<b style="color:#E3B341">∅ลวด</b> (Ball ที่ดี ≈ 1–1.5×∅) — หากโตเกิน Ball จะ<b style="color:#F85149">แกว่งและหลุดร่วง</b>ลงบ่อหลอม! จากนั้นปรับตู้กลับเป็น <b>AC ปกติ</b></div>
+    </div>
+  </div>
+
+  <!-- Pro tip -->
+  <div style="background:#0D1117;border-radius:8px;padding:9px 13px;border:1px solid #30363D;font-size:11px;color:#C9D1D9;line-height:1.7">
+    💡 <b style="color:#D2A8FF">Pro Tip:</b> แผ่นทองแดง (Cu block) เป็น "Balling pad" ที่ดีที่สุด เพราะ Cu นำความร้อนสูง ช่วยดูดความร้อนออกอย่างรวดเร็ว ทำให้ Ball ก่อตัวสม่ำเสมอ — หลังจาก Ball ได้รูปแล้ว ให้<b>ปรับตู้กลับมาที่ AC</b> ก่อนเริ่มงานเชื่อมอลูมิเนียมจริง
+  </div>
+</div>
+
+</div>
+
+<!-- ═══════════════ TAB: CURRENT ═══════════════ -->
+<div class="panel" id="tab-current">
+  <div class="card">
+    <h3>🔌 ชนิดกระแสและขั้ว</h3>
+    <div class="btn-row" id="polarity-btns">
+      <button class="btn on" onclick="setPol('DCEN')">DCEN</button>
+      <button class="btn" onclick="setPol('DCEP')">DCEP</button>
+      <button class="btn" onclick="setPol('ACHF')">ACHF</button>
+    </div>
+    <div id="pol-info" class="info-box"></div>
+  </div>
+  <div class="dual">
+    <div class="card">
+      <h3>🎚️ กระแสเชื่อม</h3>
+      <div class="slider-wrap">
+        <label>กระแส (A) <span id="cur6-val">120</span> A</label>
+        <input type="range" id="cur6" min="10" max="500" value="120" oninput="updateCur6()">
+      </div>
+      <svg viewBox="0 0 280 160" class="bead-svg" id="cur6-svg">
+        <defs>
+          <linearGradient id="bg6" x1="0" x2="0" y1="0" y2="1">
+            <stop offset="0%" stop-color="#1a1a2e"/>
+            <stop offset="100%" stop-color="#0a0a12"/>
+          </linearGradient>
+          <radialGradient id="pool6" cx="50%" cy="40%">
+            <stop offset="0%" stop-color="#ff9e3d"/>
+            <stop offset="100%" stop-color="#c0440a"/>
+          </radialGradient>
+        </defs>
+        <rect width="280" height="160" fill="url(#bg6)"/>
+        <!-- base metal -->
+        <rect x="30" y="100" width="220" height="50" rx="3" fill="#2a2a3a"/>
+        <!-- bead crown -->
+        <path id="bc6" fill="url(#pool6)" opacity=".95"/>
+        <!-- penetration -->
+        <path id="bp6" fill="#d2691e" opacity=".6"/>
+        <!-- tungsten electrode -->
+        <rect id="tw6" x="126" y="20" width="8" height="50" rx="2" fill="#aaa"/>
+        <polygon id="tt6" fill="#aaa"/>
+        <!-- arc -->
+        <line id="arc6-l" stroke="#a0d8ff" stroke-width="1.5" opacity=".7" stroke-dasharray="3,3"/>
+        <!-- dims -->
+        <text id="dc6-w" font-size="9" fill="#8B949E" text-anchor="middle"/>
+        <text id="dc6-h" font-size="9" fill="#8B949E" text-anchor="middle"/>
+        <text id="dc6-p" font-size="9" fill="#c08040" text-anchor="middle"/>
+      </svg>
+      <div id="cur6-heat" class="info-box" style="font-size:12px"></div>
+      <!-- THICKNESS INDICATOR M6 -->
+      <div id="thick6-box" style="margin-top:10px;background:#0a0a12;border:1px solid #30363D;border-radius:8px;padding:10px 14px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+          <span style="font-size:12px;color:#8B949E">📐 ความหนาวัสดุที่เหมาะสม</span>
+          <span id="thick6-val" style="font-size:16px;font-weight:700;color:#D2A8FF">2–4 mm</span>
+        </div>
+        <div style="height:12px;background:#1c1c2a;border-radius:6px;overflow:hidden;margin-bottom:6px">
+          <div id="thick6-bar" style="height:100%;border-radius:6px;background:linear-gradient(90deg,#D2A8FF,#e8ccff);transition:.4s;width:30%"></div>
+        </div>
+        <div style="display:flex;gap:6px;margin-bottom:6px;flex-wrap:wrap">
+          <button onclick="setMat6('steel')" id="mat6-steel" class="btn on" style="font-size:11px;padding:3px 8px">⚙️ เหล็กกล้า</button>
+          <button onclick="setMat6('ss')"    id="mat6-ss"    class="btn"    style="font-size:11px;padding:3px 8px">🔩 S.S.</button>
+          <button onclick="setMat6('al')"    id="mat6-al"    class="btn"    style="font-size:11px;padding:3px 8px">🪨 อลูมิเนียม</button>
+          <button onclick="setMat6('ti')"    id="mat6-ti"    class="btn"    style="font-size:11px;padding:3px 8px">🚀 ไทเทเนียม</button>
+        </div>
+        <div style="font-size:11px;color:#8B949E" id="thick6-desc">เหล็กกล้า: DCEN, EWTh-2, Ar 100%</div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>📊 ผลกระทบกระแสต่อแนวเชื่อม</h3>
+      <div class="pbar-wrap">
+        <div class="pbar-label"><span>ความกว้าง</span><span id="pb6-w">—</span></div>
+        <div class="pbar"><div class="pbar-fill" id="pf6-w" style="background:#79C0FF"></div></div>
+      </div>
+      <div class="pbar-wrap">
+        <div class="pbar-label"><span>ความลึก</span><span id="pb6-d">—</span></div>
+        <div class="pbar"><div class="pbar-fill" id="pf6-d" style="background:#3FB950"></div></div>
+      </div>
+      <div class="pbar-wrap">
+        <div class="pbar-label"><span>HI (kJ/mm)</span><span id="pb6-hi">—</span></div>
+        <div class="pbar"><div class="pbar-fill" id="pf6-hi" style="background:#E3B341"></div></div>
+      </div>
+      <div class="pbar-wrap">
+        <div class="pbar-label"><span>ความเสี่ยงทะลุ</span><span id="pb6-burn">—</span></div>
+        <div class="pbar"><div class="pbar-fill" id="pf6-burn" style="background:#FF7B72"></div></div>
+      </div>
+      <table style="margin-top:10px">
+        <tr><th>กระแสต่ำเกินไป</th><th>กระแสสูงเกินไป</th></tr>
+        <tr><td>หลอมไม่สมบูรณ์<br>แนวเชื่อมสูง</td><td>ทังสเตนหลอม<br>ทะลุ Burn-through</td></tr>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ TAB: ARC ═══════════════ -->
+<div class="panel" id="tab-arc">
+  <div class="dual">
+    <div class="card">
+      <h3>📏 ระยะอารก (Arc Length)</h3>
+      <div class="slider-wrap">
+        <label>Arc Length <span id="al6-val">3.0</span> mm</label>
+        <input type="range" id="al6" min="5" max="80" value="30" oninput="updateArc6()">
+      </div>
+      <svg viewBox="0 0 260 180" class="bead-svg" id="al6-svg">
+        <defs>
+          <linearGradient id="alBg" x1="0" x2="0" y1="0" y2="1">
+            <stop offset="0%" stop-color="#1a1a2e"/><stop offset="100%" stop-color="#0a0a12"/>
+          </linearGradient>
+          <radialGradient id="alPool" cx="50%" cy="40%">
+            <stop offset="0%" stop-color="#ff9e3d"/><stop offset="100%" stop-color="#c0440a"/>
+          </radialGradient>
+        </defs>
+        <rect width="260" height="180" fill="url(#alBg)"/>
+        <rect x="20" y="120" width="220" height="50" rx="3" fill="#2a2a3a"/>
+        <!-- tungsten -->
+        <rect id="al-tw" x="122" y="10" width="8" height="0" rx="2" fill="#aaa"/>
+        <polygon id="al-tt" fill="#aaa"/>
+        <!-- arc glow -->
+        <ellipse id="al-glow" cx="126" cy="120" rx="20" ry="8" fill="#79C0FF" opacity=".3"/>
+        <!-- arc line -->
+        <line id="al-line" x1="126" y1="10" x2="126" y2="120" stroke="#a0d8ff" stroke-width="1.5" stroke-dasharray="4,3" opacity=".8"/>
+        <!-- bead -->
+        <path id="al-crown" fill="url(#alPool)" opacity=".9"/>
+        <path id="al-pen" fill="#c0440a" opacity=".5"/>
+        <!-- label -->
+        <text id="al-label" x="148" y="80" font-size="10" fill="#79C0FF">↕ 3.0 mm</text>
+        <text id="al-warn" x="130" y="170" text-anchor="middle" font-size="10" fill="#FF7B72"></text>
+      </svg>
+      <div id="al6-info" class="info-box" style="font-size:12px"></div>
+    </div>
+    <div class="card">
+      <h3>🏃 ความเร็วเชื่อม (Travel Speed)</h3>
+      <div class="slider-wrap">
+        <label>ความเร็ว <span id="ts6-val">100</span> mm/min</label>
+        <input type="range" id="ts6" min="30" max="400" value="100" oninput="updateTS6()">
+      </div>
+      <svg viewBox="0 0 260 160" class="bead-svg" id="ts6-svg">
+        <defs>
+          <linearGradient id="tsBg" x1="0" x2="0" y1="0" y2="1">
+            <stop offset="0%" stop-color="#1a1a2e"/><stop offset="100%" stop-color="#0a0a12"/>
+          </linearGradient>
+          <radialGradient id="tsPool" cx="50%" cy="40%">
+            <stop offset="0%" stop-color="#ff9e3d"/><stop offset="100%" stop-color="#c0440a"/>
+          </radialGradient>
+        </defs>
+        <rect width="260" height="160" fill="url(#tsBg)"/>
+        <rect x="10" y="110" width="240" height="40" rx="3" fill="#2a2a3a"/>
+        <path id="ts-crown" fill="url(#tsPool)" opacity=".9"/>
+        <path id="ts-pen" fill="#c0440a" opacity=".5"/>
+        <text id="ts-label" x="130" y="20" text-anchor="middle" font-size="11" fill="#8B949E"></text>
+        <text id="ts-warn" x="130" y="155" text-anchor="middle" font-size="10" fill="#FF7B72"></text>
+      </svg>
+      <div id="ts6-info" class="info-box" style="font-size:12px"></div>
+      <table style="margin-top:10px">
+        <tr><th>ช้าเกินไป</th><th>เหมาะสม</th><th>เร็วเกินไป</th></tr>
+        <tr><td>แนวกว้าง<br>ร้อนสะสม<br>ผิดรูป</td><td>แนวสม่ำเสมอ<br>เชื่อมสมบูรณ์</td><td>แนวแคบ<br>หลอมไม่สมบูรณ์<br>Under-cut</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="card">
+    <h3>🔥 Heat Input คำนวณ</h3>
+    <div class="triple">
+      <div>
+        <div class="slider-wrap">
+          <label>กระแส I <span id="hi6-i-v">120</span> A</label>
+          <input type="range" id="hi6-i" min="10" max="500" value="120" oninput="updateHI6()">
+        </div>
+      </div>
+      <div>
+        <div class="slider-wrap">
+          <label>แรงดัน V <span id="hi6-v-v">14</span> V</label>
+          <input type="range" id="hi6-v" min="8" max="30" value="14" oninput="updateHI6()">
+        </div>
+      </div>
+      <div>
+        <div class="slider-wrap">
+          <label>ความเร็ว S <span id="hi6-s-v">100</span> mm/min</label>
+          <input type="range" id="hi6-s" min="30" max="400" value="100" oninput="updateHI6()">
+        </div>
+      </div>
+    </div>
+    <div id="hi6-result" class="info-box" style="font-size:14px;text-align:center"></div>
+  </div>
+</div>
+
+<!-- ═══════════════ TAB: GAS ═══════════════ -->
+<div class="panel" id="tab-gas">
+  <div class="card">
+    <h3>💨 แก๊สป้องกัน GTAW</h3>
+    <div class="btn-row" id="gas6-btns">
+      <button class="btn on" onclick="setGas6('Ar')">Argon 100%</button>
+      <button class="btn" onclick="setGas6('He')">Helium 100%</button>
+      <button class="btn" onclick="setGas6('ArHe')">Ar+He (50/50)</button>
+      <button class="btn" onclick="setGas6('ArH2')">Ar+H₂ (&lt;5%)</button>
+    </div>
+    <div id="gas6-info" class="info-box"></div>
+    <div class="slider-wrap" style="margin-top:12px">
+      <label>Flow Rate <span id="fr6-val">8</span> L/min</label>
+      <input type="range" id="fr6" min="4" max="25" value="8" oninput="updateFR6()">
+    </div>
+    <div id="fr6-info" class="info-box" style="font-size:12px"></div>
+    <svg viewBox="0 0 480 200" class="bead-svg" id="gas6-svg" style="margin-top:12px">
+      <defs>
+        <linearGradient id="gasBg" x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0%" stop-color="#1a1a2e"/><stop offset="100%" stop-color="#0a0a12"/>
+        </linearGradient>
+      </defs>
+      <rect width="480" height="200" fill="url(#gasBg)"/>
+      <!-- Ar bead (left) -->
+      <rect x="30" y="130" width="180" height="50" rx="3" fill="#2a2a3a"/>
+      <path id="gas-b1-crown" fill="#ff6a00" opacity=".9"/>
+      <path id="gas-b1-pen" fill="#c0440a" opacity=".55"/>
+      <text x="120" y="20" text-anchor="middle" font-size="11" fill="#79C0FF" id="gas-l1">Argon</text>
+      <!-- He/mix bead (right) -->
+      <rect x="270" y="130" width="180" height="50" rx="3" fill="#2a2a3a"/>
+      <path id="gas-b2-crown" fill="#a080ff" opacity=".9"/>
+      <path id="gas-b2-pen" fill="#7040c0" opacity=".55"/>
+      <text x="360" y="20" text-anchor="middle" font-size="11" fill="#D2A8FF" id="gas-l2">เลือกแก๊ส</text>
+    </svg>
+  </div>
+  <div class="card">
+    <h3>📊 เปรียบเทียบแก๊สป้องกัน</h3>
+    <table>
+      <tr><th>แก๊ส</th><th>การนำไฟฟ้า</th><th>การนำความร้อน</th><th>ลักษณะอารก</th><th>ใช้กับ</th></tr>
+      <tr><td>Ar 100%</td><td>ดี</td><td>ปานกลาง</td><td>นิ่ง สม่ำเสมอ</td><td>เหล็ก, อลูมิเนียม, Ti</td></tr>
+      <tr><td>He 100%</td><td>ต้องการ V สูง</td><td>สูงมาก</td><td>ร้อน ลึก</td><td>Cu, Al หนา</td></tr>
+      <tr><td>Ar+He</td><td>ดี</td><td>สูง</td><td>สมดุล</td><td>Al, Cu, Ni alloy</td></tr>
+      <tr><td>Ar+H₂ &lt;5%</td><td>ดี</td><td>สูง</td><td>ลึก ผิวสะอาด</td><td>S.S., Ni alloy</td></tr>
+    </table>
+    <div class="info-box" style="margin-top:10px">
+      ⚠️ <b>ข้อควรระวัง:</b> ห้ามใช้ CO₂ หรือ O₂ ผสมกับ GTAW — ออกซิเดชันทำลายทังสเตนทันที<br>
+      Flow Rate ต่ำเกินไป → อากาศปนเปื้อน ออกซิเดชัน | สูงเกินไป → กระแสลมรบกวนอารก
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ TAB: QUIZ ═══════════════ -->
+<div class="panel" id="tab-quiz">
+  <div id="q6-list"></div>
+  <div id="q6-result">
+    <h3 id="q6-score"></h3>
+    <p id="q6-msg"></p>
+    <button class="btn" onclick="resetQuiz6()" style="margin-top:12px">ทำใหม่</button>
+  </div>
+</div>
+
+<script>
+// ─── TAB SWITCHING ────────────────────────────────────
+function showTab(id){
+  document.querySelectorAll('.tab').forEach((t,i)=>t.classList.remove('on'));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('on'));
+  document.getElementById('tab-'+id).classList.add('on');
+  const tabs=['equip','tungsten','current','arc','gas','quiz','defects6'];
+  const idx=tabs.indexOf(id);
+  document.querySelectorAll('.tab')[idx].classList.add('on');
+}
+
+// ─── EQUIP SVG ───────────────────────────────────────
+const EQUIP6={
+  'cc':   {label:'แหล่งจ่ายไฟ CC',desc:'Constant Current Power Source จ่ายกระแสคงที่ รองรับ DCEN/DCEP/ACHF มีวงจร HF Start ให้อารกโดยไม่ต้องสัมผัสชิ้นงาน'},
+  'torch':{label:'หัวเชื่อม TIG Torch',desc:'ยึดทังสเตน จ่ายกระแส + แก๊สป้องกัน ระบายความร้อนด้วยอากาศหรือน้ำ รุ่น Water-cooled ใช้กระแสสูงได้ถึง 500A'},
+  'gas':  {label:'ถังแก๊ส + เรกูเลเตอร์',desc:'แก๊สอาร์กอน (Ar 99.99%) หรือฮีเลียม ปรับ Flow Rate 5–25 L/min ตามขนาดถ้วยแก๊สและกระแสเชื่อม'},
+  'filler':{label:'ลวดเติม (Filler Rod)',desc:'ป้อนด้วยมืออีกข้างหนึ่ง ไม่ต่อกับวงจรไฟ วัสดุต้องตรงกับชิ้นงาน เช่น ER70S-2 (เหล็ก) ER4043 (Al) ERNiCr (Ni alloy)'},
+  'weld': {label:'บ่อหลอมละลาย (Weld Pool)',desc:'เกิดจากอารกทังสเตนหลอมชิ้นงาน ไม่มีโลหะถ่ายโอนผ่านอารก ลวดเติมป้อนที่ขอบบ่อ ได้แนวเชื่อมสะอาดมาก'},
+  'work': {label:'สาย Work / Ground',desc:'ต่อกับชิ้นงาน ครบวงจรไฟ ใน DCEN กระแสไหล Work→ Torch ทังสเตนเย็น ใน DCEP กระแสกลับ ทังสเตนร้อน'},
+  'pedal':{label:'Foot Pedal Controller',desc:'ควบคุมกระแสแบบ Ramping Up/Down ระหว่างเชื่อม ใช้ลดกระแสตอนสิ้นสุดแนวเชื่อมป้องกัน Crater Crack'},
+  'nozzle':{label:'Nozzle / Cup แก๊ส',desc:'ทำจากเซรามิก แก้ว หรือโลหะ ขนาด #4–#12 (1/4″–3/4″) ยิ่งใหญ่ยิ่งป้องกันได้ดีแต่เข้าถึงยาก ใช้ Gas Lens เพิ่มประสิทธิภาพ'},
+};
+
+function drawEquip6(){
+  const svg=document.getElementById('equip6-svg');
+  const W=500,H=330;
+  svg.innerHTML=`
+  <defs>
+    <linearGradient id="e6bg" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0%" stop-color="#1a1040"/><stop offset="100%" stop-color="#0a0a12"/>
+    </linearGradient>
+    <linearGradient id="e6cc" x1="0" x2="1">
+      <stop offset="0%" stop-color="#2060a0"/><stop offset="100%" stop-color="#103060"/>
+    </linearGradient>
+    <radialGradient id="e6pool" cx="50%" cy="40%">
+      <stop offset="0%" stop-color="#ff9e3d"/><stop offset="100%" stop-color="#c0440a"/>
+    </radialGradient>
+    <radialGradient id="e6arc" cx="50%" cy="0%">
+      <stop offset="0%" stop-color="#a0d8ff" stop-opacity=".9"/>
+      <stop offset="100%" stop-color="#4080c0" stop-opacity=".1"/>
+    </radialGradient>
+  </defs>
+  <rect width="${W}" height="${H}" fill="url(#e6bg)" rx="8"/>
+
+  <!-- worktable / base metal -->
+  <rect x="150" y="220" width="220" height="30" rx="4" fill="#2a2a3a" stroke="#555" stroke-width="1"/>
+  <rect x="150" y="218" width="220" height="6" rx="2" fill="#3a3a4a"/>
+  <text x="260" y="265" text-anchor="middle" fill="#555" font-size="10">Base Metal</text>
+
+  <!-- weld pool -->
+  <ellipse id="e6-weld" cx="260" cy="222" rx="28" ry="10" fill="url(#e6pool)" opacity=".9" style="cursor:pointer"/>
+
+  <!-- arc glow -->
+  <ellipse cx="260" cy="200" rx="18" ry="24" fill="url(#e6arc)" opacity=".7"/>
+
+  <!-- TIG torch body -->
+  <rect id="e6-torch" x="238" y="110" width="44" height="80" rx="6" fill="#555" stroke="#888" stroke-width="1.5" style="cursor:pointer"/>
+  <!-- nozzle -->
+  <rect id="e6-nozzle" x="248" y="178" width="24" height="22" rx="3" fill="#cc8844" stroke="#e09060" stroke-width="1" style="cursor:pointer"/>
+  <!-- tungsten stickout -->
+  <rect x="257" y="198" width="6" height="25" fill="#ddd"/>
+
+  <!-- torch handle -->
+  <rect x="260" y="90" width="16" height="28" rx="3" fill="#444"/>
+
+  <!-- CC power source -->
+  <rect id="e6-cc" x="20" y="100" width="100" height="75" rx="8" fill="url(#e6cc)" stroke="#2E75B6" stroke-width="1.5" style="cursor:pointer"/>
+  <text x="70" y="130" text-anchor="middle" fill="#79C0FF" font-size="11" font-weight="700">CC</text>
+  <text x="70" y="145" text-anchor="middle" fill="#79C0FF" font-size="10">Power</text>
+  <text x="70" y="158" text-anchor="middle" fill="#79C0FF" font-size="10">Source</text>
+  <!-- meters on CC -->
+  <rect x="28" y="108" width="28" height="14" rx="2" fill="#0a1a30"/>
+  <text x="42" y="119" text-anchor="middle" fill="#00ff88" font-size="8">A</text>
+  <rect x="62" y="108" width="28" height="14" rx="2" fill="#0a1a30"/>
+  <text x="76" y="119" text-anchor="middle" fill="#ffcc00" font-size="8">V</text>
+
+  <!-- gas cylinder -->
+  <rect id="e6-gas" x="400" y="80" width="50" height="130" rx="12" fill="#336633" stroke="#44aa44" stroke-width="1.5" style="cursor:pointer"/>
+  <ellipse cx="425" cy="80" rx="25" ry="10" fill="#44aa44"/>
+  <rect x="415" y="60" width="20" height="22" rx="4" fill="#228822"/>
+  <rect x="410" y="55" width="30" height="8" rx="3" fill="#aaa"/>
+  <text x="425" y="150" text-anchor="middle" fill="#aaffaa" font-size="9">Ar</text>
+  <text x="425" y="162" text-anchor="middle" fill="#aaffaa" font-size="9">99.99%</text>
+  <!-- regulator -->
+  <rect x="408" y="55" width="34" height="24" rx="4" fill="#888"/>
+  <circle cx="420" cy="67" r="6" fill="#aaa" stroke="#666"/>
+  <circle cx="436" cy="67" r="6" fill="#aaa" stroke="#666"/>
+  <text x="425" y="70" text-anchor="middle" fill="#444" font-size="7">REG</text>
+
+  <!-- hoses -->
+  <!-- gas hose: regulator → torch -->
+  <path d="M408,63 C370,60 350,80 330,100 C310,120 290,120 282,130" stroke="#44aa44" stroke-width="3" fill="none" stroke-dasharray="6,3"/>
+  <!-- power cable torch -->
+  <path d="M238,145 C200,145 160,160 120,155" stroke="#e09060" stroke-width="3.5" fill="none"/>
+  <!-- power cable work -->
+  <path d="M120,165 C160,165 200,220 240,222" stroke="#2E75B6" stroke-width="3.5" fill="none"/>
+
+  <!-- work ground clamp -->
+  <rect id="e6-work" x="145" y="214" width="12" height="12" rx="2" fill="#2E75B6" style="cursor:pointer"/>
+
+  <!-- foot pedal -->
+  <rect id="e6-pedal" x="20" y="240" width="80" height="40" rx="5" fill="#333" stroke="#555" stroke-width="1.5" style="cursor:pointer"/>
+  <rect x="28" y="252" width="64" height="18" rx="4" fill="#444"/>
+  <ellipse cx="60" cy="261" rx="20" ry="6" fill="#222" stroke="#666" stroke-width="1"/>
+  <text x="60" y="264" text-anchor="middle" fill="#888" font-size="8">PEDAL</text>
+  <path d="M60,240 C60,200 80,200 80,165" stroke="#888" stroke-width="2" fill="none"/>
+
+  <!-- filler rod -->
+  <line id="e6-filler" x1="340" y1="130" x2="260" y2="215" stroke="#ffcc66" stroke-width="3" style="cursor:pointer"/>
+  <text x="360" y="125" fill="#ffcc66" font-size="10" style="cursor:pointer" id="e6-filler-lbl" onclick="showEquipInfo6('filler')">Filler Rod</text>
+
+  <!-- labels -->
+  <text x="70" y="190" text-anchor="middle" fill="#79C0FF" font-size="10" style="cursor:pointer" onclick="showEquipInfo6('cc')">▲ CC Power</text>
+  <text x="260" y="100" text-anchor="middle" fill="#aaa" font-size="10" style="cursor:pointer" onclick="showEquipInfo6('torch')">TIG Torch ▼</text>
+  <text x="250" y="175" text-anchor="middle" fill="#cc8844" font-size="9" style="cursor:pointer" onclick="showEquipInfo6('nozzle')">Nozzle</text>
+  <text x="425" y="220" text-anchor="middle" fill="#44aa44" font-size="10" style="cursor:pointer" onclick="showEquipInfo6('gas')">▲ Ar Gas</text>
+  <text x="60" y="292" text-anchor="middle" fill="#888" font-size="9" style="cursor:pointer" onclick="showEquipInfo6('pedal')">▲ Foot Pedal</text>
+  <text x="165" y="210" text-anchor="end" fill="#2E75B6" font-size="9" style="cursor:pointer" onclick="showEquipInfo6('work')">Work▶</text>
+  <text x="260" y="240" text-anchor="middle" fill="#ff9e3d" font-size="9" style="cursor:pointer" onclick="showEquipInfo6('weld')">Weld Pool</text>
+  `;
+
+  // click handlers
+  [['e6-cc','cc'],['e6-torch','torch'],['e6-gas','gas'],
+   ['e6-nozzle','nozzle'],['e6-weld','weld'],['e6-work','work'],['e6-pedal','pedal'],
+   ['e6-filler','filler']].forEach(([id,key])=>{
+    const el=document.getElementById(id);
+    if(el)el.addEventListener('click',()=>showEquipInfo6(key));
+  });
+}
+
+function showEquipInfo6(key){
+  const d=EQUIP6[key]||EQUIP6['weld']||{label:key,desc:''};
+  document.getElementById('equip6-info').innerHTML=`<b>${d.label}</b><br>${d.desc}`;
+}
+EQUIP6['weld']={label:'บ่อหลอมละลาย',desc:'เกิดจากอารกทังสเตนหลอมชิ้นงาน ป้อนลวดเติมที่ขอบบ่อ ได้แนวเชื่อมสะอาดมาก'};
+
+// ─── TUNGSTEN DATA ─────────────────────────────────
+const W_DATA={
+  EWP:  {color:'#22aa22',name:'EWP – Pure Tungsten',label:'เขียว',
+    tip:'กลม (Balled)',polarity:'ACHF',
+    desc:'ทังสเตนบริสุทธิ์ 99.5% ปลายกลม (Balled) เหมาะกับ ACHF เชื่อมอลูมิเนียมและแมกนีเซียม ราคาถูก แต่กระแสไม่สูง'},
+  EWTh1:{color:'#cccc00',name:'EWTh-1 – 1% Thoria',label:'เหลือง',
+    tip:'แหลม (Pointed)',polarity:'DCEN',
+    desc:'ทังสเตน + Thorium Oxide 1% เพิ่มความสามารถการปล่อยอิเล็กตรอน อารกสตาร์ทง่าย ใช้ DCEN เหล็ก สเตนเลส'},
+  EWTh2:{color:'#cc2222',name:'EWTh-2 – 2% Thoria',label:'แดง',
+    tip:'แหลม (Pointed)',polarity:'DCEN',
+    desc:'ทังสเตน + Thorium Oxide 2% ปล่อยอิเล็กตรอนได้ดีที่สุด ทนกระแสสูง ใช้ DCEN นิยมมากสำหรับเหล็กและสเตนเลส (มีกัมมันตรังสีต่ำ)'},
+  EWLa:{color:'#ccaa00',name:'EWLa-1.5 – Lanthanum',label:'ทอง',
+    tip:'แหลม (Pointed)',polarity:'DCEN/ACHF',
+    desc:'ทังสเตน + Lanthanum Oxide 1.5% สตาร์ทง่าย อารกนิ่ง ทนกระแสดี ไม่มีกัมมันตรังสี ใช้แทน EWTh ได้ดี ทั้ง DC และ AC'},
+  EWCe:{color:'#888888',name:'EWCe-2 – Cerium',label:'เทา',
+    tip:'แหลม (Pointed)',polarity:'DCEN/ACHF',
+    desc:'ทังสเตน + Cerium Oxide 2% สตาร์ทง่ายกระแสต่ำ อารกนิ่ง เหมาะกับกระแสต่ำ-ปานกลาง ไม่มีกัมมันตรังสี ทั้ง DC และ AC'},
+  EWZr:{color:'#eeeeee',name:'EWZr-1 – Zirconium',label:'ขาว',
+    tip:'กลม (Balled)',polarity:'ACHF',
+    desc:'ทังสเตน + Zirconium Oxide 1% ปลายกลมนิ่ง ป้องกันการปนเปื้อน ใช้ ACHF เชื่อมอลูมิเนียม คุณสมบัติดีกว่า EWP'},
+};
+
+function buildWChips(){
+  const c=document.getElementById('w-chips');
+  c.innerHTML='';
+  Object.keys(W_DATA).forEach(k=>{
+    const d=W_DATA[k];
+    const b=document.createElement('div');
+    b.className='w-chip';
+    b.style.background=d.color;
+    b.style.color=(d.color==='#cccc00'||d.color==='#ccaa00'||d.color==='#eeeeee')?'#000':'#fff';
+    b.textContent=d.label;
+    b.onclick=()=>selectW(k);
+    c.appendChild(b);
+  });
+  selectW('EWTh2');
+}
+
+function selectW(k){
+  const d=W_DATA[k];
+  document.querySelectorAll('.w-chip').forEach((c,i)=>{
+    c.classList.toggle('on',Object.keys(W_DATA)[i]===k);
+  });
+  drawTipSVG(d);
+  document.getElementById('w-info').innerHTML=
+    `<b>${d.name}</b> [ปลาย<b>${d.tip}</b> · ขั้ว<b>${d.polarity}</b>]<br>${d.desc}`;
+}
+
+function drawTipSVG(d){
+  const svg=document.getElementById('tip-svg');
+  const isBalled=d.tip.includes('กลม');
+  const col=d.color;
+  const dark=col;
+  svg.innerHTML=`
+  <defs>
+    <linearGradient id="tipGrad" x1="0" x2="1">
+      <stop offset="0%" stop-color="${col}"/>
+      <stop offset="100%" stop-color="${dark}" stop-opacity=".6"/>
+    </linearGradient>
+    <radialGradient id="tipBand" cx="50%" cy="30%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity=".3"/>
+      <stop offset="100%" stop-color="${col}" stop-opacity=".0"/>
+    </radialGradient>
+  </defs>
+  <rect width="160" height="220" fill="#0a0a12" rx="6"/>
+  <!-- body -->
+  <rect x="55" y="20" width="50" height="120" rx="4" fill="url(#tipGrad)"/>
+  <rect x="55" y="20" width="50" height="120" rx="4" fill="url(#tipBand)"/>
+  <!-- color band -->
+  <rect x="55" y="125" width="50" height="12" rx="2" fill="${col}" opacity=".9"/>
+  <!-- tip -->
+  ${isBalled
+    ? `<ellipse cx="80" cy="158" rx="22" ry="18" fill="url(#tipGrad)"/>`
+    : `<polygon points="55,140 105,140 80,185" fill="url(#tipGrad)"/>`}
+  <!-- label -->
+  <text x="80" y="210" text-anchor="middle" fill="#8B949E" font-size="10">${d.label}</text>
+  <text x="80" y="12" text-anchor="middle" fill="#C9D1D9" font-size="9">${d.tip}</text>
+  `;
+}
+
+// ─── POLARITY ─────────────────────────────────────
+const POL_INFO={
+  DCEN:{
+    label:'DCEN – Direct Current Electrode Negative',
+    desc:`<b>กระแสไหล: ชิ้นงาน → ทังสเตน</b><br>
+    • อิเล็กตรอนถ่ายโอนจากชิ้นงาน → ทังสเตน<br>
+    • ทังสเตนเย็น → กระแสได้สูง, อายุยาว<br>
+    • ชิ้นงานรับความร้อน 70% → เจาะลึก<br>
+    • ไม่ทำความสะอาด oxide layer<br>
+    • ✅ เหล็ก, สเตนเลส, ทองแดง, ไทเทเนียม`,
+    ew:'60%',pw:'40%',pen:'เจาะลึก',clean:'ไม่มี'
+  },
+  DCEP:{
+    label:'DCEP – Direct Current Electrode Positive',
+    desc:`<b>กระแสไหล: ทังสเตน → ชิ้นงาน</b><br>
+    • ไอออนชนทังสเตน → ทังสเตนร้อนมาก<br>
+    • ทังสเตนรับความร้อน 70% → ต้องใช้ใหญ่มาก<br>
+    • ทำความสะอาด Oxide ชิ้นงาน (Cleaning Action)<br>
+    • เจาะตื้น แนวกว้าง<br>
+    • ✅ อลูมิเนียม (ไม่ค่อยใช้ GTAW-DCEP)`,
+    ew:'30%',pw:'70%',pen:'ตื้น',clean:'มี'
+  },
+  ACHF:{
+    label:'ACHF – Alternating Current High Frequency',
+    desc:`<b>สลับขั้ว + HF stabilize arc</b><br>
+    • ครึ่งรอบ EP → ทำความสะอาด Al Oxide<br>
+    • ครึ่งรอบ EN → เจาะลึก ทังสเตนเย็นลง<br>
+    • HF ช่วยสตาร์ทและรักษาอารกใน EP half-cycle<br>
+    • ✅ อลูมิเนียม, แมกนีเซียม และโลหะที่มี Oxide หนา`,
+    ew:'50%',pw:'50%',pen:'ปานกลาง',clean:'มี (half-cycle)'
+  }
+};
+
+let curPol='DCEN';
+function setPol(p){
+  curPol=p;
+  document.querySelectorAll('#polarity-btns .btn').forEach((b,i)=>{
+    b.classList.toggle('on',['DCEN','DCEP','ACHF'][i]===p);
+  });
+  const d=POL_INFO[p];
+  document.getElementById('pol-info').innerHTML=
+    `<b>${d.label}</b><br>${d.desc}<br><br>
+    <span style="color:var(--sub)">ความร้อนทังสเตน: <b>${d.ew}</b> | ชิ้นงาน: <b>${d.pw}</b></span><br>
+    <span style="color:var(--sub)">การเจาะ: <b>${d.pen}</b> | Cleaning: <b>${d.clean}</b></span>`;
+  updateCur6();
+}
+
+// ─── CURRENT BEAD ─────────────────────────────────
+function updateCur6(){
+  const I=+document.getElementById('cur6').value;
+  document.getElementById('cur6-val').textContent=I;
+  // Thickness recommendation
+  updateThick6(I);
+
+  const CX=140,SY=100,W=40+I*0.4,Hc=6+I*0.06,Hp=4+I*0.1;
+  const Wc=Math.min(W,200),Hcc=Math.min(Hc,35),Hpc=Math.min(Hp,40);
+
+  document.getElementById('bc6').setAttribute('d',
+    `M ${CX-Wc/2},${SY} Q ${CX-Wc/4},${SY-Hcc*1.8} ${CX},${SY-Hcc} Q ${CX+Wc/4},${SY-Hcc*1.8} ${CX+Wc/2},${SY} Z`);
+  document.getElementById('bp6').setAttribute('d',
+    `M ${CX-Wc*0.4},${SY} Q ${CX},${SY+Hpc*1.3} ${CX+Wc*0.4},${SY} Z`);
+
+  // tungsten (varies with polarity)
+  const twLen=curPol==='DCEP'?60:45;
+  document.getElementById('tw6').setAttribute('height',twLen);
+  document.getElementById('tw6').setAttribute('y',20);
+  const tBase=20+twLen;
+  document.getElementById('tt6').setAttribute('points',
+    curPol==='DCEP'
+    ? `126,${tBase} 134,${tBase} 130,${tBase+14}`
+    : `126,${tBase} 134,${tBase} 130,${tBase+12}`);
+
+  // arc line
+  document.getElementById('arc6-l').setAttribute('x1',130);
+  document.getElementById('arc6-l').setAttribute('y1',tBase+12);
+  document.getElementById('arc6-l').setAttribute('x2',CX);
+  document.getElementById('arc6-l').setAttribute('y2',SY-Hcc);
+
+  document.getElementById('dc6-w').setAttribute('x',CX);
+  document.getElementById('dc6-w').setAttribute('y',SY+15);
+  document.getElementById('dc6-w').textContent=`W=${Wc.toFixed(0)}`;
+  document.getElementById('dc6-h').setAttribute('x',CX+Wc/2+15);
+  document.getElementById('dc6-h').setAttribute('y',SY-Hcc/2);
+  document.getElementById('dc6-h').textContent=`H=${Hcc.toFixed(1)}`;
+  document.getElementById('dc6-p').setAttribute('x',CX+Wc*0.35+15);
+  document.getElementById('dc6-p').setAttribute('y',SY+Hpc*0.65);
+  document.getElementById('dc6-p').textContent=`P=${Hpc.toFixed(1)}`;
+
+  // progress bars
+  const setBar=(fId,lId,val,max,unit)=>{
+    document.getElementById(fId).style.width=Math.min(val/max*100,100)+'%';
+    document.getElementById(lId).textContent=val.toFixed(1)+unit;
+  };
+  setBar('pf6-w','pb6-w',Wc,'200','');
+  setBar('pf6-d','pb6-d',Hcc,'35','mm est.');
+  const HI=(I*14*0.6)/(100/60)/1000;
+  setBar('pf6-hi','pb6-hi',HI,5,'kJ/mm est.');
+  const burn=I>400?'สูงมาก':I>280?'สูง':I>180?'ปานกลาง':'ต่ำ';
+  const burnV=I>400?95:I>280?70:I>180?40:15;
+  document.getElementById('pf6-burn').style.width=burnV+'%';
+  document.getElementById('pb6-burn').textContent=burn;
+
+  const advice=I<40?'⚠️ กระแสต่ำมาก — อาจ arc ไม่ติด หลอมไม่สมบูรณ์'
+    :I>400?'⚠️ กระแสสูงมาก — ทังสเตนหลอม ปนเปื้อนแนวเชื่อม Burn-through'
+    :`✅ กระแส ${I}A — ${curPol} เจาะ ${Hpc.toFixed(1)}mm กว้าง ${Wc.toFixed(0)}`;
+  document.getElementById('cur6-heat').textContent=advice;
+}
+
+// ─── ARC LENGTH ───────────────────────────────────
+function updateArc6(){
+  const v=+document.getElementById('al6').value;
+  const al=(v/10).toFixed(1);
+  document.getElementById('al6-val').textContent=al;
+
+  const CX=130,SY=120,W=50+v*0.8,Hc=8+(50-v)*0.15,Hp=6+(50-v)*0.08;
+  const Wc=Math.min(W,190),Hcc=Math.max(4,Math.min(Hc,30)),Hpc=Math.max(2,Math.min(Hp,25));
+  const arcLen=v*1.3+10;
+  const twY=SY-arcLen-12;
+
+  document.getElementById('al-tw').setAttribute('y',Math.max(twY,8));
+  document.getElementById('al-tw').setAttribute('height',Math.min(arcLen+8,SY-20));
+  document.getElementById('al-tt').setAttribute('points',
+    `122,${SY-arcLen} 130,${SY-arcLen} 126,${SY-arcLen+10}`);
+  document.getElementById('al-glow').setAttribute('ry',Math.min(arcLen*0.3,12));
+  document.getElementById('al-line').setAttribute('y1',Math.max(twY+8,10));
+  document.getElementById('al-line').setAttribute('y2',SY);
+
+  document.getElementById('al-crown').setAttribute('d',
+    `M ${CX-Wc/2},${SY} Q ${CX-Wc/4},${SY-Hcc*1.8} ${CX},${SY-Hcc} Q ${CX+Wc/4},${SY-Hcc*1.8} ${CX+Wc/2},${SY} Z`);
+  document.getElementById('al-pen').setAttribute('d',
+    `M ${CX-Wc*0.4},${SY} Q ${CX},${SY+Hpc*1.3} ${CX+Wc*0.4},${SY} Z`);
+
+  document.getElementById('al-label').textContent=`↕ ${al} mm`;
+  document.getElementById('al-label').setAttribute('x',CX+Wc/2+8);
+  document.getElementById('al-label').setAttribute('y',SY-arcLen/2);
+
+  const warn=v>60?'⚠️ อารกยาวเกิน — อารกดับ ออกซิเดชัน แนวหยัก'
+    :v<10?'⚠️ อารกสั้นเกิน — ทังสเตนสัมผัสบ่อหลอม ปนเปื้อน'
+    :'';
+  document.getElementById('al-warn').textContent=warn;
+
+  const info=`ระยะอารก: ${al} mm (≈ 1.5× Ø ทังสเตน) | ${v<10?'อารกสั้น→เจาะลึก':v>60?'อารกยาว→กว้าง ไม่ลึก':'เหมาะสม'}`;
+  document.getElementById('al6-info').textContent=info;
+}
+
+// ─── TRAVEL SPEED ─────────────────────────────────
+function updateTS6(){
+  const S=+document.getElementById('ts6').value;
+  document.getElementById('ts6-val').textContent=S;
+  const CX=130,SY=110,W=Math.max(200-S*0.35,60),Hc=Math.max(3,20-S*0.03),Hp=Math.max(2,18-S*0.03);
+
+  document.getElementById('ts-crown').setAttribute('d',
+    `M ${CX-W/2},${SY} Q ${CX-W/4},${SY-Hc*1.8} ${CX},${SY-Hc} Q ${CX+W/4},${SY-Hc*1.8} ${CX+W/2},${SY} Z`);
+  document.getElementById('ts-pen').setAttribute('d',
+    `M ${CX-W*0.4},${SY} Q ${CX},${SY+Hp*1.3} ${CX+W*0.4},${SY} Z`);
+  document.getElementById('ts-label').textContent=`${S} mm/min → กว้าง ${W.toFixed(0)} | ลึก ${Hp.toFixed(1)} est.`;
+
+  const warn=S<50?'⚠️ ช้าเกิน — ร้อนสะสม ผิดรูป ทะลุ'
+    :S>300?'⚠️ เร็วเกิน — หลอมไม่สมบูรณ์ Under-cut'
+    :'';
+  document.getElementById('ts-warn').textContent=warn;
+  document.getElementById('ts6-info').textContent=
+    `ความเร็ว ${S} mm/min | กว้าง≈${W.toFixed(0)} ลึก≈${Hp.toFixed(1)} | ${S<50?'ช้าเกิน':S>300?'เร็วเกิน':'เหมาะสม'}`;
+}
+
+// ─── HEAT INPUT ───────────────────────────────────
+function updateHI6(){
+  const I=+document.getElementById('hi6-i').value;
+  const V=+document.getElementById('hi6-v').value;
+  const S=+document.getElementById('hi6-s').value;
+  document.getElementById('hi6-i-v').textContent=I;
+  document.getElementById('hi6-v-v').textContent=V;
+  document.getElementById('hi6-s-v').textContent=S;
+  const eff=0.6;
+  const HI=(I*V*eff)/(S/60)/1000;
+  const level=HI<0.5?'ต่ำ (เหมาะแผ่นบาง)':HI<1.5?'เหมาะสม':HI<2.5?'สูง':HI<4?'สูงมาก':'สูงเกิน — ควรลดกระแส/เพิ่มความเร็ว';
+  document.getElementById('hi6-result').innerHTML=
+    `HI = (${I} × ${V} × ${eff}) / (${S}/60) / 1000 = <b style="color:var(--acc4);font-size:18px">${HI.toFixed(3)} kJ/mm</b><br>
+    <span style="color:var(--sub)">ระดับ: ${level}</span>`;
+}
+
+// ─── GAS ──────────────────────────────────────────
+const GAS6_INFO={
+  Ar:{label:'Argon 100%',desc:'อารกนิ่ง สม่ำเสมอ สตาร์ทง่าย ใช้กับเหล็ก สเตนเลส อลูมิเนียม ไทเทเนียม เป็นแก๊สมาตรฐาน GTAW',bead2:{w:80,hc:12,hp:10,col:'#a080ff'}},
+  He:{label:'Helium 100%',desc:'นำความร้อนสูงมาก → เจาะลึกกว่า Ar ถึง 50% ต้องการ Flow Rate สูงกว่า อารกไม่นิ่ง ใช้กับทองแดง Al หนา',bead2:{w:70,hc:18,hp:20,col:'#80c0ff'}},
+  ArHe:{label:'Ar+He 50/50',desc:'ผสมเพื่อได้ความลึกมากขึ้น+อารกนิ่ง ใช้กับ Al หนา, Cu, Ni alloy, Ti ที่ต้องการ Productivity สูง',bead2:{w:75,hc:15,hp:14,col:'#90a8ff'}},
+  ArH2:{label:'Ar+H₂ <5%',desc:'H₂ เพิ่มความร้อน ผิวสะอาด ลด oxide ใช้กับ S.S. และ Ni alloy ห้ามใช้กับ Al หรือ carbon steel (เกิดรูพรุน)',bead2:{w:72,hc:16,hp:16,col:'#a0d8ff'}},
+};
+
+let curGas6='Ar';
+function setGas6(g){
+  curGas6=g;
+  document.querySelectorAll('#gas6-btns .btn').forEach((b,i)=>{
+    b.classList.toggle('on',['Ar','He','ArHe','ArH2'][i]===g);
+  });
+  const d=GAS6_INFO[g];
+  document.getElementById('gas6-info').innerHTML=`<b>${d.label}</b><br>${d.desc}`;
+  drawGasBeads6(d);
+  updateFR6();
+}
+
+function drawGasBeads6(d){
+  // left = Ar reference, right = selected
+  const arD=GAS6_INFO['Ar'];
+  const CX1=120,CX2=360,SY=130;
+  // bead 1 (Ar ref)
+  document.getElementById('gas-b1-crown').setAttribute('d',
+    `M ${CX1-arD.bead2.w/2},${SY} Q ${CX1-arD.bead2.w/4},${SY-arD.bead2.hc*1.8} ${CX1},${SY-arD.bead2.hc} Q ${CX1+arD.bead2.w/4},${SY-arD.bead2.hc*1.8} ${CX1+arD.bead2.w/2},${SY} Z`);
+  document.getElementById('gas-b1-pen').setAttribute('d',
+    `M ${CX1-arD.bead2.w*0.4},${SY} Q ${CX1},${SY+arD.bead2.hp*1.3} ${CX1+arD.bead2.w*0.4},${SY} Z`);
+  document.getElementById('gas-l1').textContent='Argon (อ้างอิง)';
+  // bead 2 (selected)
+  document.getElementById('gas-b2-crown').setAttribute('d',
+    `M ${CX2-d.bead2.w/2},${SY} Q ${CX2-d.bead2.w/4},${SY-d.bead2.hc*1.8} ${CX2},${SY-d.bead2.hc} Q ${CX2+d.bead2.w/4},${SY-d.bead2.hc*1.8} ${CX2+d.bead2.w/2},${SY} Z`);
+  document.getElementById('gas-b2-pen').setAttribute('d',
+    `M ${CX2-d.bead2.w*0.4},${SY} Q ${CX2},${SY+d.bead2.hp*1.3} ${CX2+d.bead2.w*0.4},${SY} Z`);
+  document.getElementById('gas-b2-crown').setAttribute('fill',d.bead2.col);
+  document.getElementById('gas-l2').textContent=d.label;
+}
+
+function updateFR6(){
+  const fr=+document.getElementById('fr6').value;
+  document.getElementById('fr6-val').textContent=fr;
+  const info=fr<5?'⚠️ Flow ต่ำ — อากาศปนเปื้อน ออกซิเดชัน ผิวดำ':
+    fr>20?'⚠️ Flow สูงเกิน — กระแสลมรบกวนอารก ฟองอากาศ Turbulence':
+    `✅ Flow ${fr} L/min — เหมาะสมสำหรับถ้วยแก๊ส #${Math.round(fr/2)} นิ้ว`;
+  document.getElementById('fr6-info').textContent=info;
+}
+
+// ─── QUIZ ─────────────────────────────────────────
+const QUIZ6=[
+  {q:'ลวดทังสเตน EWTh-2 มีแถบสีอะไร?',
+   opts:['แดง','เหลือง','เขียว','เทา'],ans:0,
+   exp:'EWTh-2 (2% Thoria) มีแถบสีแดง เป็นชนิดที่นิยมมากที่สุดสำหรับ DCEN'},
+  {q:'DCEN ย่อมาจากอะไร และทังสเตนรับความร้อนเท่าไร?',
+   opts:['Direct Current Electrode Negative, ~30%','Direct Current Electrode Negative, ~70%','Direct Current Electrode Positive, ~30%','Alternating Current High Frequency, ~50%'],ans:0,
+   exp:'DCEN = กระแสตรงขั้วลบที่ทังสเตน ทังสเตนรับความร้อน ~30% ชิ้นงาน ~70% เจาะลึกดี'},
+  {q:'การเชื่อม GTAW อลูมิเนียมควรใช้กระแสชนิดใด?',
+   opts:['DCEN','DCEP','ACHF','ทั้ง DCEN และ DCEP'],ans:2,
+   exp:'ACHF (Alternating Current High Frequency) ครึ่งรอบ EP ทำความสะอาด Al₂O₃ ครึ่งรอบ EN เจาะลึก'},
+  {q:'ระยะอารกที่เหมาะสมสำหรับ GTAW คือเท่าไร?',
+   opts:['เท่ากับเส้นผ่านศูนย์กลางทังสเตน','1.5 เท่าของเส้นผ่านศูนย์กลางทังสเตน','3 เท่าของเส้นผ่านศูนย์กลางทังสเตน','ไม่มีกฎ ขึ้นกับผู้เชื่อม'],ans:1,
+   exp:'Arc Length ≈ 1.5× Ø ทังสเตน ถ้ายาวเกิน อารกดับ ออกซิเดชัน ถ้าสั้นเกิน ทังสเตนปนเปื้อน'},
+  {q:'แก๊สชนิดใดห้ามใช้กับ GTAW โดยเด็ดขาด?',
+   opts:['He 100%','CO₂','Ar+H₂','Ar+He'],ans:1,
+   exp:'CO₂ เป็นแก๊สออกซิไดซ์ ทำลายทังสเตนทันที GTAW ต้องใช้แก๊ส Inert เท่านั้น (Ar, He)'},
+  {q:'EWCe (Cerium) มีข้อดีอะไรเหนือ EWTh?',
+   opts:['กระแสสูงกว่า','ไม่มีกัมมันตรังสี','ใช้ได้เฉพาะ AC','ปลายกลมเสมอ'],ans:1,
+   exp:'EWCe-2 ไม่มีกัมมันตรังสี ปลอดภัยในการใช้งานและกำจัด ในขณะที่ EWTh มี Thorium กัมมันตรังสีต่ำ'},
+  {q:'GTAW ต่างจาก GMAW อย่างไรในด้านการป้อนลวดเติม?',
+   opts:['GTAW ป้อนอัตโนมัติ GMAW ป้อนมือ','GTAW ป้อนมือ GMAW ป้อนอัตโนมัติ','ทั้งคู่ป้อนอัตโนมัติ','ทั้งคู่ป้อนมือ'],ans:1,
+   exp:'GTAW/TIG: ช่างเชื่อมป้อนลวดเติมด้วยมืออีกข้าง GMAW/MIG: Wire Feeder ป้อนลวดอัตโนมัติ'},
+];
+
+let q6answers={};
+function buildQuiz6(){
+  const c=document.getElementById('q6-list');
+  c.innerHTML='';
+  QUIZ6.forEach((q,qi)=>{
+    const d=document.createElement('div');
+    d.className='q-card';
+    d.innerHTML=`<div class="qnum">ข้อ ${qi+1} / ${QUIZ6.length}</div>
+      <div class="qtxt">${q.q}</div>
+      <div class="opts">${q.opts.map((o,oi)=>`<div class="opt" id="q6-${qi}-${oi}" onclick="ansQ6(${qi},${oi})">${o}</div>`).join('')}</div>
+      <div class="q-exp" id="q6-exp-${qi}">${q.exp}</div>`;
+    c.appendChild(d);
+  });
+  document.getElementById('q6-result').style.display='none';
+}
+
+function ansQ6(qi,oi){
+  if(q6answers[qi]!==undefined)return;
+  q6answers[qi]=oi;
+  const q=QUIZ6[qi];
+  for(let i=0;i<q.opts.length;i++){
+    const el=document.getElementById(`q6-${qi}-${i}`);
+    if(i===q.ans)el.classList.add('correct');
+    else if(i===oi)el.classList.add('wrong');
+  }
+  document.getElementById(`q6-exp-${qi}`).classList.add('show');
+  if(Object.keys(q6answers).length===QUIZ6.length)showResult6();
+}
+
+function showResult6(){
+  const score=QUIZ6.filter((q,i)=>q6answers[i]===q.ans).length;
+  const pct=Math.round(score/QUIZ6.length*100);
+  const msg=pct>=85?'🏆 ยอดเยี่ยม! เชี่ยวชาญ GTAW ครบ':pct>=60?'👍 ผ่าน! ทบทวนข้อที่พลาด':'📚 ต้องทบทวน — ลองอีกครั้ง';
+  document.getElementById('q6-score').textContent=`${score}/${QUIZ6.length} (${pct}%)`;
+  document.getElementById('q6-msg').textContent=msg;
+  document.getElementById('q6-result').style.display='block';
+  if(pct>=60)launchConfetti6();
+}
+
+function resetQuiz6(){q6answers={};buildQuiz6();}
+
+function launchConfetti6(){
+  const colors=['#D2A8FF','#79C0FF','#3FB950','#E3B341','#FF7B72','#FF9800'];
+  for(let i=0;i<80;i++){
+    const d=document.createElement('div');
+    const size=6+Math.random()*7;
+    const dur=1.4+Math.random()*1.8;
+    const delay=Math.random()*0.6;
+    d.style.cssText=[
+      `position:fixed`,`top:-20px`,`left:${Math.random()*100}vw`,
+      `width:${size}px`,`height:${size}px`,
+      `background:${colors[Math.floor(Math.random()*colors.length)]}`,
+      `border-radius:${Math.random()>.5?'50%':'2px'}`,
+      `animation:confFall ${dur}s ${delay}s linear forwards`,
+      `pointer-events:none`,`z-index:9999`
+    ].join(';');
+    document.body.appendChild(d);
+    setTimeout(()=>d.remove(),(dur+delay+0.5)*1000);
+  }
+}
+
+
+// ─── Material / Thickness selector M6 ────────────────────
+let curMat6 = 'steel';
+const MAT6 = {
+  steel:{ name:'เหล็กกล้า', factor:35, pol:'DCEN', tw:'EWTh-2 (แดง)', gas:'Ar 100%', color:'#D2A8FF' },
+  ss:   { name:'สเตนเลส',   factor:33, pol:'DCEN', tw:'EWLa/EWCe',    gas:'Ar 100% หรือ Ar+He', color:'#79C0FF' },
+  al:   { name:'อลูมิเนียม', factor:25, pol:'ACHF', tw:'EWP (เขียว) / EWZr', gas:'Ar 100%', color:'#3FB950' },
+  ti:   { name:'ไทเทเนียม',  factor:30, pol:'DCEN', tw:'EWLa/EWCe',    gas:'Ar 100% (Trailing Shield)', color:'#E3B341' },
+};
+function setMat6(mat) {
+  curMat6 = mat;
+  document.querySelectorAll('[id^="mat6-"]').forEach(b => b.classList.remove('on'));
+  document.getElementById('mat6-'+mat).classList.add('on');
+  const I = +document.getElementById('cur6').value;
+  updateThick6(I);
+}
+function updateThick6(I) {
+  const d = MAT6[curMat6];
+  const tMin = Math.max(0.5, I / (d.factor * 1.3));
+  const tMax = Math.min(25,  I / (d.factor * 0.7));
+  const barPct = Math.min(95, Math.max(5, (tMax / 25) * 100));
+  document.getElementById('thick6-val').textContent = tMin.toFixed(1)+'–'+tMax.toFixed(1)+' mm';
+  document.getElementById('thick6-bar').style.width = barPct+'%';
+  document.getElementById('thick6-bar').style.background =
+    'linear-gradient(90deg,'+d.color+','+d.color+'88)';
+  const tDesc = I < 50  ? 'แผ่นบางมาก / งานเส้น' :
+                I < 120 ? 'แผ่นบาง-กลาง' :
+                I < 250 ? 'ชิ้นงานกลาง ท่อ เพลา' : 'ชิ้นงานหนา Multi-pass';
+  document.getElementById('thick6-desc').textContent =
+    d.name+' ('+tDesc+'): ขั้ว '+d.pol+' | ทังสเตน '+d.tw+' | แก๊ส '+d.gas;
+}
+// ─── INIT ─────────────────────────────────────────
+document.addEventListener('DOMContentLoaded',()=>{
+  drawEquip6();
+  buildWChips();
+  setPol('DCEN');
+  updateCur6();
+  updateArc6();
+  updateTS6();
+  updateHI6();
+  setGas6('Ar');
+  buildQuiz6();
+});
+</script>
+
+<div class="panel" id="tab-defects6">
+<style id="dv2style">
+.dv2-wrap{padding:16px}
+.dv2-intro{border-radius:10px;padding:11px 15px;margin-bottom:16px;font-size:12px;color:#C9D1D9;display:flex;align-items:center;gap:10px}
+.dv2-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px}
+.dv2-card{background:#161B22;border:1px solid #30363D;border-radius:12px;overflow:hidden}
+.dv2-top{display:flex;gap:0;border-bottom:1px solid #21262D}
+.dv2-svg-box{flex-shrink:0;width:200px;height:118px;background:#090E16;display:flex;align-items:center;justify-content:center;border-right:1px solid #21262D}
+.dv2-svg-box svg{width:200px;height:118px}
+.dv2-meta{padding:10px 12px;flex:1}
+.dv2-sev{font-size:10px;padding:2px 8px;border-radius:10px;font-weight:700;display:inline-block;margin-bottom:5px}
+.sev-red{background:#3D0000;color:#FF7B72}
+.sev-yel{background:#2A2500;color:#E3B341}
+.sev-grn{background:#002A10;color:#3FB950}
+.dv2-en{font-size:14px;font-weight:700;color:#E6EDF3}
+.dv2-th{font-size:12px;color:#8B949E;margin-top:1px}
+.dv2-iso{font-size:9px;color:#444;margin-top:4px;font-family:monospace}
+.dv2-analogy{margin:0 13px 10px;padding:7px 11px;background:#0D1117;border-radius:8px;font-size:12px;color:#C9D1D9;line-height:1.5;border-left:3px solid #E3B341}
+.dv2-body{display:grid;grid-template-columns:1fr 1fr;gap:0;padding:0 13px 13px}
+.dv2-col-t{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin:8px 0 5px}
+.dv2-pill{display:flex;align-items:flex-start;gap:5px;margin:3px 0;font-size:11.5px;color:#C9D1D9;line-height:1.4}
+.dv2-step{display:flex;align-items:flex-start;gap:6px;margin:3px 0;font-size:11.5px;color:#C9D1D9;line-height:1.4}
+.dv2-num{flex-shrink:0;width:17px;height:17px;border-radius:50%;background:#21262D;color:#79C0FF;font-size:9px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.dv2-sect{font-size:12px;font-weight:700;color:#8B949E;text-transform:uppercase;letter-spacing:1px;margin:18px 0 8px;padding-bottom:4px;border-bottom:1px solid #21262D}
+</style><div class="dv2-wrap"><div class="dv2-intro" style="background:#161B22;border:1px solid #D2A8FF33">
+  <span style="font-size:24px">⚠️</span>
+  <div><b style="color:#D2A8FF">ข้อบกพร่องที่พบบ่อยในการเชื่อม GTAW/TIG</b><br>
+  <span style="color:#8B949E">อ้างอิง BS EN ISO 6520-1 (TWI WIS1-40215) — เข้าใจสาเหตุ → ป้องกันได้ก่อนเกิด</span></div></div><div class="dv2-grid"><div class="dv2-card">
+  <div class="dv2-top">
+    <div class="dv2-svg-box"><svg viewBox="0 0 200 118" xmlns="http://www.w3.org/2000/svg">
+  <rect width="200" height="118" fill="#090E16"/>
+  <defs>
+  <linearGradient id="platem6a" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#2E3650"/>
+    <stop offset="100%" stop-color="#1A2030"/>
+  </linearGradient>
+  <radialGradient id="beadm6a" cx="50%" cy="35%" r="55%">
+    <stop offset="0%" stop-color="#A070D0" stop-opacity="1"/>
+    <stop offset="70%" stop-color="#5A3090" stop-opacity="0.9"/>
+    <stop offset="100%" stop-color="#0D1117" stop-opacity="0.7"/>
+  </radialGradient>
+  <radialGradient id="bubblem6a" cx="35%" cy="30%" r="60%">
+    <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.9"/>
+    <stop offset="50%" stop-color="#A070D0" stop-opacity="0.5"/>
+    <stop offset="100%" stop-color="#5A3090" stop-opacity="0.1"/>
+  </radialGradient>
+  <filter id="glowm6a" x="-40%" y="-40%" width="180%" height="180%">
+    <feGaussianBlur stdDeviation="3" result="blur"/>
+    <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="redglowm6a" x="-50%" y="-50%" width="200%" height="200%">
+    <feGaussianBlur stdDeviation="2.5" result="blur"/>
+    <feFlood flood-color="#FF3333" flood-opacity="0.6" result="color"/>
+    <feComposite in="color" in2="blur" operator="in" result="colored-blur"/>
+    <feMerge><feMergeNode in="colored-blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+</defs>
+  
+  <rect x="0" y="68" width="200" height="50" fill="url(#platem6a)"/>
+  <line x1="0" y1="76"  x2="200" y2="76"  stroke="rgba(255,255,255,.04)" stroke-width="1"/>
+  <line x1="0" y1="84" x2="200" y2="84" stroke="rgba(255,255,255,.03)" stroke-width="1"/>
+  <line x1="0" y1="92" x2="200" y2="92" stroke="rgba(255,255,255,.03)" stroke-width="1"/>
+  
+  <!-- Weld bead (proper geometry) -->
+  <path d="M22,68 C35,40 60,30 100,27 C140,30 165,40 178,68" 
+        fill="url(#beadm6a)"/>
+  <!-- Crown highlight shimmer -->
+  <path d="M50,38 Q100,28 150,38" 
+        fill="none" stroke="rgba(255,255,255,.18)" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- Weld toes -->
+  <circle cx="22" cy="68" r="2.5" fill="url(#beadm6a)" opacity=".7"/>
+  <circle cx="178" cy="68" r="2.5" fill="url(#beadm6a)" opacity=".7"/>
+  <!-- TIG electrode -->
+  <rect x="92" y="4" width="16" height="30" rx="3" fill="url(#tungsten_barm6a)"/>
+  <linearGradient id="tungsten_barm6a" x1="0" x2="1">
+    <stop offset="0%" stop-color="#C0C0C8"/>
+    <stop offset="50%" stop-color="#E8E8F0"/>
+    <stop offset="100%" stop-color="#909098"/>
+  </linearGradient>
+  <polygon points="92,34 108,34 100,46" fill="#D0D0D8"/>
+  <!-- Arc column (blue glow) -->
+  <path d="M97,46 Q92,56 95,68 M103,46 Q108,56 105,68"
+        fill="none" stroke="#79C0FF" stroke-width="1.2" opacity=".4" stroke-dasharray="3,2"/>
+  <ellipse cx="100" cy="57" rx="8" ry="12" fill="#4080FF" opacity=".12"/>
+  <!-- Tungsten inclusions (bright metallic dots) with glow -->
+  <circle cx="85" cy="55" r="5" fill="#E0E0F0" filter="url(#glowm6a)" opacity="0">
+    <animate attributeName="opacity" values="0;1" dur=".4s" begin="1.2s" fill="freeze"/>
+  </circle>
+  <circle cx="110" cy="48" r="4" fill="#E0E0F0" filter="url(#glowm6a)" opacity="0">
+    <animate attributeName="opacity" values="0;1" dur=".4s" begin="1.9s" fill="freeze"/>
+  </circle>
+  <!-- Inclusion highlight (bright) -->
+  <circle cx="83" cy="53" r="1.5" fill="#FFFFFF" opacity="0">
+    <animate attributeName="opacity" values="0;.9" dur=".3s" begin="1.5s" fill="freeze"/>
+  </circle>
+  <!-- Labels -->
+  <text x="65"  y="50" fill="#79C0FF" font-size="8" font-family="sans-serif">W ↘</text>
+  <text x="100" y="12" fill="#C9D1D9" font-size="8.5" text-anchor="middle" font-family="sans-serif">อิเล็กโทรดทังสเตน</text>
+  <text x="100" y="104" fill="#8B949E" font-size="8" text-anchor="middle" font-family="sans-serif">โลหะแม่</text>
+</svg></div>
+    <div class="dv2-meta">
+      <div class="dv2-sev sev-red">🔴 อันตรายมาก</div>
+      <div class="dv2-en">Tungsten Inclusion</div>
+      <div class="dv2-th">ทังสเตนฝังในโลหะเชื่อม</div>
+      <div class="dv2-iso">BS EN ISO 6520-1 : 3.4</div>
+    </div>
+  </div>
+  <div class="dv2-analogy">💡 เหมือนเศษปลายดินสอหักหล่นลงในงาน — เห็นไม่ได้ด้วยตาเปล่า แต่ทำให้แนวเชื่อมเปราะ พบใน X-ray</div>
+  <div class="dv2-body">
+    <div><div class="dv2-col-t" style="color:#D2A8FF">⚡ สาเหตุหลัก</div><div class="dv2-pill"><span style="color:#D2A8FF">⚡</span> ปลาย W จิ้มโดนบ่อโลหะหรือลวดเติม</div><div class="dv2-pill"><span style="color:#D2A8FF">⚡</span> กระแสสูงเกินขีดจำกัดของ W</div><div class="dv2-pill"><span style="color:#D2A8FF">⚡</span> W ยื่นออกนอก Collet มากเกิน</div></div>
+    <div><div class="dv2-col-t" style="color:#D2A8FF">✅ วิธีแก้</div><div class="dv2-step"><span class="dv2-num">1</span> รักษาระยะห่าง W จากบ่อโลหะ</div><div class="dv2-step"><span class="dv2-num">2</span> ใช้ HF Start ไม่จิ้ม Scratch start</div><div class="dv2-step"><span class="dv2-num">3</span> เลือกขนาด W ให้ตรงกระแสที่ใช้</div></div>
+  </div>
+</div><div class="dv2-card">
+  <div class="dv2-top">
+    <div class="dv2-svg-box"><svg viewBox="0 0 200 118" xmlns="http://www.w3.org/2000/svg">
+  <rect width="200" height="118" fill="#090E16"/>
+  <defs>
+  <linearGradient id="platem6b" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#2E3650"/>
+    <stop offset="100%" stop-color="#1A2030"/>
+  </linearGradient>
+  <radialGradient id="beadm6b" cx="50%" cy="35%" r="55%">
+    <stop offset="0%" stop-color="#A070D0" stop-opacity="1"/>
+    <stop offset="70%" stop-color="#5A3090" stop-opacity="0.9"/>
+    <stop offset="100%" stop-color="#0D1117" stop-opacity="0.7"/>
+  </radialGradient>
+  <radialGradient id="bubblem6b" cx="35%" cy="30%" r="60%">
+    <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.9"/>
+    <stop offset="50%" stop-color="#A070D0" stop-opacity="0.5"/>
+    <stop offset="100%" stop-color="#5A3090" stop-opacity="0.1"/>
+  </radialGradient>
+  <filter id="glowm6b" x="-40%" y="-40%" width="180%" height="180%">
+    <feGaussianBlur stdDeviation="3" result="blur"/>
+    <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="redglowm6b" x="-50%" y="-50%" width="200%" height="200%">
+    <feGaussianBlur stdDeviation="2.5" result="blur"/>
+    <feFlood flood-color="#FF3333" flood-opacity="0.6" result="color"/>
+    <feComposite in="color" in2="blur" operator="in" result="colored-blur"/>
+    <feMerge><feMergeNode in="colored-blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+</defs>
+  
+  <rect x="0" y="68" width="200" height="50" fill="url(#platem6b)"/>
+  <line x1="0" y1="76"  x2="200" y2="76"  stroke="rgba(255,255,255,.04)" stroke-width="1"/>
+  <line x1="0" y1="84" x2="200" y2="84" stroke="rgba(255,255,255,.03)" stroke-width="1"/>
+  <line x1="0" y1="92" x2="200" y2="92" stroke="rgba(255,255,255,.03)" stroke-width="1"/>
+  
+  <!-- Weld bead (proper geometry) -->
+  <path d="M22,68 C35,40 60,30 100,27 C140,30 165,40 178,68" 
+        fill="url(#beadm6b)"/>
+  <!-- Crown highlight shimmer -->
+  <path d="M50,38 Q100,28 150,38" 
+        fill="none" stroke="rgba(255,255,255,.18)" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- Weld toes -->
+  <circle cx="22" cy="68" r="2.5" fill="url(#beadm6b)" opacity=".7"/>
+  <circle cx="178" cy="68" r="2.5" fill="url(#beadm6b)" opacity=".7"/>
+  <!-- 3D spherical bubbles (radial gradient → looks like glass balls) -->
+  <circle cx="75"  cy="50" r="6.5" fill="url(#bubblem6b)" stroke="#A070D0" stroke-width=".8">
+    <animate attributeName="r" values="0;6.5" dur=".5s" begin=".3s" fill="freeze"/>
+    <animate attributeName="opacity" values="0;1"  dur=".4s" begin=".3s" fill="freeze"/>
+  </circle>
+  <circle cx="100" cy="43" r="5.5" fill="url(#bubblem6b)" stroke="#A070D0" stroke-width=".8">
+    <animate attributeName="r" values="0;5.5" dur=".5s" begin=".8s" fill="freeze"/>
+    <animate attributeName="opacity" values="0;1"  dur=".4s" begin=".8s" fill="freeze"/>
+  </circle>
+  <circle cx="125" cy="51" r="4.5" fill="url(#bubblem6b)" stroke="#A070D0" stroke-width=".8">
+    <animate attributeName="r" values="0;4.5" dur=".5s" begin="1.3s" fill="freeze"/>
+    <animate attributeName="opacity" values="0;1"  dur=".4s" begin="1.3s" fill="freeze"/>
+  </circle>
+  <circle cx="58"  cy="55" r="4.0" fill="url(#bubblem6b)" stroke="#A070D0" stroke-width=".8">
+    <animate attributeName="r" values="0;4.0" dur=".5s" begin="1.8s" fill="freeze"/>
+    <animate attributeName="opacity" values="0;1"  dur=".4s" begin="1.8s" fill="freeze"/>
+  </circle>
+  <circle cx="142" cy="47" r="3.5" fill="url(#bubblem6b)" stroke="#A070D0" stroke-width=".8">
+    <animate attributeName="r" values="0;3.5" dur=".5s" begin="2.3s" fill="freeze"/>
+    <animate attributeName="opacity" values="0;1"  dur=".4s" begin="2.3s" fill="freeze"/>
+  </circle>
+  <!-- Label -->
+  <text x="100" y="14" fill="#8B949E" font-size="9" text-anchor="middle" font-family="sans-serif">ฟองแก๊สกลมในโลหะ</text>
+  <text x="100" y="100" fill="#8B949E" font-size="8" text-anchor="middle" font-family="sans-serif">โลหะแม่</text>
+</svg></div>
+    <div class="dv2-meta">
+      <div class="dv2-sev sev-red">🔴 อันตราย</div>
+      <div class="dv2-en">Porosity</div>
+      <div class="dv2-th">รูพรุน (GTAW)</div>
+      <div class="dv2-iso">BS EN ISO 6520-1 : 2.1</div>
+    </div>
+  </div>
+  <div class="dv2-analogy">💡 เหมือนฟองน้ำในโลหะ — TIG ไม่มี Flux ช่วย ต้องพึ่ง Ar 100% ดังนั้นแก๊สต้องบริสุทธิ์มาก</div>
+  <div class="dv2-body">
+    <div><div class="dv2-col-t" style="color:#D2A8FF">⚡ สาเหตุหลัก</div><div class="dv2-pill"><span style="color:#D2A8FF">⚡</span> Ar ไม่บริสุทธิ์/สายแก๊สรั่ว</div><div class="dv2-pill"><span style="color:#D2A8FF">⚡</span> ผิว Al มีออกไซด์หรือความชื้น</div><div class="dv2-pill"><span style="color:#D2A8FF">⚡</span> Post-flow หยุดเร็ว W ยังร้อน</div></div>
+    <div><div class="dv2-col-t" style="color:#D2A8FF">✅ วิธีแก้</div><div class="dv2-step"><span class="dv2-num">1</span> ใช้ Ar ≥ 99.99% เกรด Welding</div><div class="dv2-step"><span class="dv2-num">2</span> เช็ดด้วย Acetone + แปรง SS</div><div class="dv2-step"><span class="dv2-num">3</span> Post-flow ≥ 5 วิ หรือ I(A)/10</div></div>
+  </div>
+</div><div class="dv2-card">
+  <div class="dv2-top">
+    <div class="dv2-svg-box"><svg viewBox="0 0 200 118" xmlns="http://www.w3.org/2000/svg">
+  <rect width="200" height="118" fill="#090E16"/>
+  <defs>
+  <linearGradient id="platem6c" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#2E3650"/>
+    <stop offset="100%" stop-color="#1A2030"/>
+  </linearGradient>
+  <radialGradient id="beadm6c" cx="50%" cy="35%" r="55%">
+    <stop offset="0%" stop-color="#A070D0" stop-opacity="1"/>
+    <stop offset="70%" stop-color="#5A3090" stop-opacity="0.9"/>
+    <stop offset="100%" stop-color="#0D1117" stop-opacity="0.7"/>
+  </radialGradient>
+  <radialGradient id="bubblem6c" cx="35%" cy="30%" r="60%">
+    <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.9"/>
+    <stop offset="50%" stop-color="#A070D0" stop-opacity="0.5"/>
+    <stop offset="100%" stop-color="#5A3090" stop-opacity="0.1"/>
+  </radialGradient>
+  <filter id="glowm6c" x="-40%" y="-40%" width="180%" height="180%">
+    <feGaussianBlur stdDeviation="3" result="blur"/>
+    <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="redglowm6c" x="-50%" y="-50%" width="200%" height="200%">
+    <feGaussianBlur stdDeviation="2.5" result="blur"/>
+    <feFlood flood-color="#FF3333" flood-opacity="0.6" result="color"/>
+    <feComposite in="color" in2="blur" operator="in" result="colored-blur"/>
+    <feMerge><feMergeNode in="colored-blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+</defs>
+  
+  <rect x="0" y="68" width="200" height="50" fill="url(#platem6c)"/>
+  <line x1="0" y1="76"  x2="200" y2="76"  stroke="rgba(255,255,255,.04)" stroke-width="1"/>
+  <line x1="0" y1="84" x2="200" y2="84" stroke="rgba(255,255,255,.03)" stroke-width="1"/>
+  <line x1="0" y1="92" x2="200" y2="92" stroke="rgba(255,255,255,.03)" stroke-width="1"/>
+  <!-- Weld bead (asymmetric — end of weld) -->
+  <path d="M22,68 C35,40 60,30 100,27 C130,29 155,36 168,48 C175,54 178,62 178,68"
+        fill="url(#beadm6c)"/>
+  <path d="M50,50 Q100,36 155,45" fill="none" stroke="rgba(255,255,255,.15)" stroke-width="2"/>
+  <!-- Crater depression (concave) -->
+  <ellipse cx="170" cy="52" rx="0" ry="0" fill="#090E16" stroke="#FF7B72" stroke-width="1.8">
+    <animate attributeName="rx" values="0;16" dur=".8s" begin=".6s" fill="freeze"/>
+    <animate attributeName="ry" values="0;10" dur=".8s" begin=".6s" fill="freeze"/>
+  </ellipse>
+  <!-- Crack lines in crater -->
+  <line x1="162" y1="48" x2="168" y2="62" stroke="#FF4444" stroke-width="1.2"
+        stroke-dasharray="20" opacity="0">
+    <animate attributeName="stroke-dashoffset" values="20;0" dur=".6s" begin="1.6s" fill="freeze"/>
+    <animate attributeName="opacity" values="0;1" dur=".3s" begin="1.6s" fill="freeze"/>
+  </line>
+  <!-- Labels -->
+  <text x="155" y="25" fill="#FF7B72" font-size="8.5" font-family="sans-serif">↙ หลุม Crater</text>
+  <text x="70" y="44" fill="#C9D1D9" font-size="8" font-family="sans-serif">แนวเชื่อม</text>
+  <text x="100" y="104" fill="#8B949E" font-size="8" text-anchor="middle" font-family="sans-serif">โลหะแม่</text>
+</svg></div>
+    <div class="dv2-meta">
+      <div class="dv2-sev sev-red">🔴 อันตราย</div>
+      <div class="dv2-en">Crater Pipe</div>
+      <div class="dv2-th">หลุมหดตัวปลายแนวเชื่อม</div>
+      <div class="dv2-iso">BS EN ISO 6520-1 : 2.4</div>
+    </div>
+  </div>
+  <div class="dv2-analogy">💡 เหมือนรอยบุ๋มตรงกลางแผ่นเนย — โลหะหดตัวขณะแข็งตัว ถ้าไม่เติมลวดจะเป็นรูหรือรอยแตก</div>
+  <div class="dv2-body">
+    <div><div class="dv2-col-t" style="color:#D2A8FF">⚡ สาเหตุหลัก</div><div class="dv2-pill"><span style="color:#D2A8FF">⚡</span> หยุด Arc กะทันหันไม่ Slope-out</div><div class="dv2-pill"><span style="color:#D2A8FF">⚡</span> ไม่เติมลวดช่วงสุดท้าย</div><div class="dv2-pill"><span style="color:#D2A8FF">⚡</span> ไม่ใช้ Foot Pedal/Crater-fill</div></div>
+    <div><div class="dv2-col-t" style="color:#D2A8FF">✅ วิธีแก้</div><div class="dv2-step"><span class="dv2-num">1</span> Slope-out ลดกระแสช้าๆ</div><div class="dv2-step"><span class="dv2-num">2</span> เติมลวดให้บ่อโลหะเต็มขณะลดกระแส</div><div class="dv2-step"><span class="dv2-num">3</span> ฝึกใช้ Foot Pedal ควบคุม</div></div>
+  </div>
+</div><div class="dv2-card">
+  <div class="dv2-top">
+    <div class="dv2-svg-box"><svg viewBox="0 0 200 118" xmlns="http://www.w3.org/2000/svg">
+  <rect width="200" height="118" fill="#090E16"/>
+  <defs>
+  <linearGradient id="platem6d" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#2E3650"/>
+    <stop offset="100%" stop-color="#1A2030"/>
+  </linearGradient>
+  <radialGradient id="beadm6d" cx="50%" cy="35%" r="55%">
+    <stop offset="0%" stop-color="#A070D0" stop-opacity="1"/>
+    <stop offset="70%" stop-color="#5A3090" stop-opacity="0.9"/>
+    <stop offset="100%" stop-color="#0D1117" stop-opacity="0.7"/>
+  </radialGradient>
+  <radialGradient id="bubblem6d" cx="35%" cy="30%" r="60%">
+    <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.9"/>
+    <stop offset="50%" stop-color="#A070D0" stop-opacity="0.5"/>
+    <stop offset="100%" stop-color="#5A3090" stop-opacity="0.1"/>
+  </radialGradient>
+  <filter id="glowm6d" x="-40%" y="-40%" width="180%" height="180%">
+    <feGaussianBlur stdDeviation="3" result="blur"/>
+    <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="redglowm6d" x="-50%" y="-50%" width="200%" height="200%">
+    <feGaussianBlur stdDeviation="2.5" result="blur"/>
+    <feFlood flood-color="#FF3333" flood-opacity="0.6" result="color"/>
+    <feComposite in="color" in2="blur" operator="in" result="colored-blur"/>
+    <feMerge><feMergeNode in="colored-blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+</defs>
+  
+  <rect x="0" y="68" width="200" height="50" fill="url(#platem6d)"/>
+  <line x1="0" y1="76"  x2="200" y2="76"  stroke="rgba(255,255,255,.04)" stroke-width="1"/>
+  <line x1="0" y1="84" x2="200" y2="84" stroke="rgba(255,255,255,.03)" stroke-width="1"/>
+  <line x1="0" y1="92" x2="200" y2="92" stroke="rgba(255,255,255,.03)" stroke-width="1"/>
+  <!-- Aluminum plate texture (slightly different) -->
+  <rect x="0" y="68" width="200" height="50" fill="#243040" opacity=".5"/>
+  
+  <!-- Weld bead (proper geometry) -->
+  <path d="M22,68 C35,40 60,30 100,27 C140,30 165,40 178,68" 
+        fill="url(#beadm6d)"/>
+  <!-- Crown highlight shimmer -->
+  <path d="M50,38 Q100,28 150,38" 
+        fill="none" stroke="rgba(255,255,255,.18)" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- Weld toes -->
+  <circle cx="22" cy="68" r="2.5" fill="url(#beadm6d)" opacity=".7"/>
+  <circle cx="178" cy="68" r="2.5" fill="url(#beadm6d)" opacity=".7"/>
+  <!-- Oxide film (dark irregular skin on Al) -->
+  <path d="M35,56 Q60,44 100,42 Q140,44 165,56 Q155,49 100,47 Q45,49 35,56Z"
+        fill="#3A2A10" stroke="#8B6A20" stroke-width=".8">
+    <animate attributeName="opacity" values=".5;.9;.5" dur="2s" repeatCount="indefinite"/>
+  </path>
+  <!-- Puckering/wrinkle lines -->
+  <path d="M70,51 Q85,47 100,49 Q115,47 130,51" fill="none" stroke="#7A5A10" stroke-width="1.5">
+    <animate attributeName="opacity" values=".3;.8;.3" dur="2s" begin=".5s" repeatCount="indefinite"/>
+  </path>
+  <!-- Trapped oxide inside bead -->
+  <ellipse cx="90" cy="58" rx="8" ry="4" fill="#5A4010" opacity=".8"
+           filter="url(#glowm6d)">
+    <animate attributeName="opacity" values=".5;.9;.5" dur="2s" repeatCount="indefinite"/>
+  </ellipse>
+  <!-- Labels -->
+  <text x="100" y="14" fill="#E3B341" font-size="8.5" text-anchor="middle" font-family="sans-serif">ออกไซด์ Al ฝังใน (Puckering)</text>
+  <text x="100" y="104" fill="#8B949E" font-size="8" text-anchor="middle" font-family="sans-serif">อลูมิเนียม</text>
+</svg></div>
+    <div class="dv2-meta">
+      <div class="dv2-sev sev-yel">🟡 ต้องระวัง</div>
+      <div class="dv2-en">Oxide Inclusion / Puckering</div>
+      <div class="dv2-th">ออกไซด์ฝังใน — Al ผิวย่น</div>
+      <div class="dv2-iso">BS EN ISO 6520-1 : 3.3</div>
+    </div>
+  </div>
+  <div class="dv2-analogy">💡 เหมือนพลาสติกย่นบนผิว Al — ออกไซด์ Al แข็งมาก ถ้าไม่ทำลายด้วย AC จะพับเข้าในเนื้อโลหะ</div>
+  <div class="dv2-body">
+    <div><div class="dv2-col-t" style="color:#D2A8FF">⚡ สาเหตุหลัก</div><div class="dv2-pill"><span style="color:#D2A8FF">⚡</span> ใช้ DCEN แทน AC สำหรับ Al (oxide ไม่ถูกทำลาย)</div><div class="dv2-pill"><span style="color:#D2A8FF">⚡</span> ผิว Al ไม่สะอาดก่อนเชื่อม</div><div class="dv2-pill"><span style="color:#D2A8FF">⚡</span> Ar ไม่เพียงพอ</div></div>
+    <div><div class="dv2-col-t" style="color:#D2A8FF">✅ วิธีแก้</div><div class="dv2-step"><span class="dv2-num">1</span> ใช้ AC-GTAW เสมอสำหรับ Al-alloy</div><div class="dv2-step"><span class="dv2-num">2</span> Degrease + แปรง SS ภายใน 4 ชั่วโมง</div><div class="dv2-step"><span class="dv2-num">3</span> เพิ่ม Ar Flow rate</div></div>
+  </div>
+</div><div class="dv2-card">
+  <div class="dv2-top">
+    <div class="dv2-svg-box"><svg viewBox="0 0 200 118" xmlns="http://www.w3.org/2000/svg">
+  <rect width="200" height="118" fill="#090E16"/>
+  <defs>
+  <linearGradient id="platem6e" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#2E3650"/>
+    <stop offset="100%" stop-color="#1A2030"/>
+  </linearGradient>
+  <radialGradient id="beadm6e" cx="50%" cy="35%" r="55%">
+    <stop offset="0%" stop-color="#A070D0" stop-opacity="1"/>
+    <stop offset="70%" stop-color="#5A3090" stop-opacity="0.9"/>
+    <stop offset="100%" stop-color="#0D1117" stop-opacity="0.7"/>
+  </radialGradient>
+  <radialGradient id="bubblem6e" cx="35%" cy="30%" r="60%">
+    <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.9"/>
+    <stop offset="50%" stop-color="#A070D0" stop-opacity="0.5"/>
+    <stop offset="100%" stop-color="#5A3090" stop-opacity="0.1"/>
+  </radialGradient>
+  <filter id="glowm6e" x="-40%" y="-40%" width="180%" height="180%">
+    <feGaussianBlur stdDeviation="3" result="blur"/>
+    <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="redglowm6e" x="-50%" y="-50%" width="200%" height="200%">
+    <feGaussianBlur stdDeviation="2.5" result="blur"/>
+    <feFlood flood-color="#FF3333" flood-opacity="0.6" result="color"/>
+    <feComposite in="color" in2="blur" operator="in" result="colored-blur"/>
+    <feMerge><feMergeNode in="colored-blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+</defs>
+  
+  <rect x="0" y="68" width="200" height="50" fill="url(#platem6e)"/>
+  <line x1="0" y1="76"  x2="200" y2="76"  stroke="rgba(255,255,255,.04)" stroke-width="1"/>
+  <line x1="0" y1="84" x2="200" y2="84" stroke="rgba(255,255,255,.03)" stroke-width="1"/>
+  <line x1="0" y1="92" x2="200" y2="92" stroke="rgba(255,255,255,.03)" stroke-width="1"/>
+  <!-- HAZ zone -->
+  <path d="M22,68 C35,40 60,30 100,27 C140,30 165,40 178,68"
+        fill="none" stroke="rgba(255,150,0,.2)" stroke-width="12"/>
+  <text x="35" y="63" fill="rgba(255,150,0,.5)" font-size="7" font-family="sans-serif">HAZ</text>
+  
+  <!-- Weld bead (proper geometry) -->
+  <path d="M22,68 C35,40 60,30 100,27 C140,30 165,40 178,68" 
+        fill="url(#beadm6e)"/>
+  <!-- Crown highlight shimmer -->
+  <path d="M50,38 Q100,28 150,38" 
+        fill="none" stroke="rgba(255,255,255,.18)" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- Weld toes -->
+  <circle cx="22" cy="68" r="2.5" fill="url(#beadm6e)" opacity=".7"/>
+  <circle cx="178" cy="68" r="2.5" fill="url(#beadm6e)" opacity=".7"/>
+  <!-- Crack (drawn with animated stroke-dashoffset) -->
+  <polyline points="100,27 97,38 102,50 96,62 100,68"
+            fill="none" stroke="#FF4444" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"
+            stroke-dasharray="130"
+            filter="url(#redglowm6e)">
+    <animate attributeName="stroke-dashoffset" values="130;0" dur="1.8s" begin=".5s" fill="freeze"/>
+  </polyline>
+  <!-- Crack tip star (stress) -->
+  <circle cx="100" cy="68" r="3.5" fill="none" stroke="#FF7B72" stroke-width="1.5" opacity="0">
+    <animate attributeName="opacity" values="0;.9;0" dur="1.2s" begin="2.3s" repeatCount="indefinite"/>
+    <animate attributeName="r" values="2;5;2" dur="1.2s" begin="2.3s" repeatCount="indefinite"/>
+  </circle>
+  <!-- Labels -->
+  <text x="112" y="38" fill="#FF7B72" font-size="8.5" font-family="sans-serif">←รอยแตก</text>
+  <text x="100" y="100" fill="#8B949E" font-size="8" text-anchor="middle" font-family="sans-serif">โลหะแม่</text>
+</svg></div>
+    <div class="dv2-meta">
+      <div class="dv2-sev sev-red">🔴 อันตราย</div>
+      <div class="dv2-en">Solidification / Crater Crack</div>
+      <div class="dv2-th">รอยแตกร้อน</div>
+      <div class="dv2-iso">BS EN ISO 6520-1 : 1.1</div>
+    </div>
+  </div>
+  <div class="dv2-analogy">💡 เหมือนรอยแตกตรงกลางช็อคโกแลต — เกิดขณะโลหะยังแข็งตัวไม่สมบูรณ์แล้วเกิดแรงหดตัว</div>
+  <div class="dv2-body">
+    <div><div class="dv2-col-t" style="color:#D2A8FF">⚡ สาเหตุหลัก</div><div class="dv2-pill"><span style="color:#D2A8FF">⚡</span> หยุด Arc กะทันหัน Crater ขนาดใหญ่</div><div class="dv2-pill"><span style="color:#D2A8FF">⚡</span> Filler rod ไม่ตรงสเปค</div><div class="dv2-pill"><span style="color:#D2A8FF">⚡</span> โลหะแม่ S/P สูง</div></div>
+    <div><div class="dv2-col-t" style="color:#D2A8FF">✅ วิธีแก้</div><div class="dv2-step"><span class="dv2-num">1</span> Slope-out กระแสช้าๆ พร้อมเติมลวด</div><div class="dv2-step"><span class="dv2-num">2</span> เลือก Filler rod ให้ตรงสเปค</div><div class="dv2-step"><span class="dv2-num">3</span> ใช้ Run-out tab ที่ปลาย</div></div>
+  </div>
+</div></div>
+<div style="margin-top:14px;padding:10px 14px;background:#161B22;border-radius:8px;border-left:3px solid #D2A8FF;font-size:12px;color:#C9D1D9">🎯 <b style="color:#D2A8FF">CLO3</b> — วิเคราะห์จุดบกพร่อง ระบุสาเหตุ และเสนอวิธีแก้ไขได้ถูกต้องตามมาตรฐาน BS EN ISO 6520-1</div></div></div>

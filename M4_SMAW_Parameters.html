@@ -1,0 +1,1601 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>M4 — SMAW เชื่อมลวดหุ้มฟลักซ์</title>
+<style>
+:root{
+  --bg:#0D1117;--card:#161B22;--card2:#1C2128;--border:#30363D;
+  --blue:#58A6FF;--orange:#F78166;--green:#3FB950;--red:#F85149;
+  --yellow:#D29922;--purple:#BC8CFF;--teal:#39D353;
+  --text:#E6EDF3;--muted:#8B949E;--bright:#FFFFFF;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'Segoe UI',Tahoma,sans-serif;font-size:15px;min-height:100vh}
+/* NAV */
+nav{background:#010409;border-bottom:1px solid var(--border);padding:8px 16px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+nav .logo{font-weight:700;color:var(--blue);font-size:14px;margin-right:8px;white-space:nowrap}
+nav a{text-decoration:none;padding:4px 10px;border-radius:6px;font-size:13px;color:var(--muted);border:1px solid transparent;transition:.2s}
+nav a:hover{color:var(--text);background:var(--card2)}
+nav a.active{background:var(--blue);color:#000;font-weight:700}
+/* PROGRESS */
+.prog-wrap{padding:10px 16px 0;max-width:900px;margin:0 auto}
+.prog-bar{background:var(--card2);border-radius:99px;height:8px;overflow:hidden;margin-bottom:4px}
+.prog-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--blue),var(--teal));transition:width .5s}
+.prog-label{font-size:11px;color:var(--muted);text-align:right}
+/* TABS */
+.tab-nav{display:flex;gap:4px;padding:12px 16px 0;max-width:900px;margin:0 auto;flex-wrap:wrap}
+.tab-btn{padding:8px 16px;border:1px solid var(--border);border-radius:8px 8px 0 0;background:var(--card2);color:var(--muted);cursor:pointer;font-size:14px;transition:.2s;font-family:inherit}
+.tab-btn:hover{color:var(--text)}
+.tab-btn.active{background:var(--card);color:var(--blue);border-bottom-color:var(--card);font-weight:700}
+.tab-content{display:none;max-width:900px;margin:0 auto;padding:16px;background:var(--card);border:1px solid var(--border);border-radius:0 8px 8px 8px;min-height:400px}
+.tab-content.active{display:block}
+/* CARDS */
+.card{background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:12px}
+.card-title{font-size:13px;font-weight:700;color:var(--blue);margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px}
+/* SLIDER */
+.slider-wrap{padding:8px 0}
+.slider-label{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:14px}
+.slider-val{font-size:20px;font-weight:700;color:var(--yellow);min-width:80px;text-align:right}
+input[type=range]{width:100%;accent-color:var(--blue);height:6px;cursor:pointer}
+/* STATUS BADGE */
+.status-badge{display:inline-block;padding:4px 14px;border-radius:99px;font-size:13px;font-weight:700;margin:6px 0}
+.status-low{background:rgba(248,81,73,.2);color:var(--red);border:1px solid var(--red)}
+.status-ok{background:rgba(63,185,80,.2);color:var(--green);border:1px solid var(--green)}
+.status-high{background:rgba(247,129,102,.2);color:var(--orange);border:1px solid var(--orange)}
+/* INFO GRID */
+.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.info-item{background:#0D1117;border-radius:8px;padding:10px;border-left:3px solid var(--border)}
+.info-item.bad{border-left-color:var(--red)}
+.info-item.good{border-left-color:var(--green)}
+.info-item.warn{border-left-color:var(--orange)}
+.info-item label{display:block;font-size:11px;color:var(--muted);margin-bottom:4px;text-transform:uppercase}
+.info-item span{font-size:13px;color:var(--text)}
+/* EQUIPMENT */
+.equip-wrap{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.equip-svg-wrap{background:#0D1117;border-radius:10px;padding:10px;border:1px solid var(--border)}
+.equip-info{background:var(--card2);border-radius:10px;padding:14px;border:1px solid var(--border)}
+.equip-list{list-style:none}
+.equip-list li{padding:8px;border-radius:6px;cursor:pointer;border:1px solid transparent;margin-bottom:4px;transition:.2s;font-size:13px}
+.equip-list li:hover,.equip-list li.active{background:#0D1117;border-color:var(--blue);color:var(--blue)}
+.equip-detail{background:#0D1117;border-radius:8px;padding:12px;margin-top:10px;font-size:13px;line-height:1.7;border-left:3px solid var(--blue);min-height:100px;color:var(--text)}
+/* QUIZ */
+.quiz-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.quiz-card{background:#0D1117;border:1px solid var(--border);border-radius:10px;padding:12px}
+.quiz-q{font-size:13px;font-weight:600;margin-bottom:10px;line-height:1.5;color:var(--text)}
+.quiz-opts{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.quiz-opt{padding:8px;border:1px solid var(--border);border-radius:6px;cursor:pointer;font-size:12px;transition:.2s;text-align:center;background:var(--card2);color:var(--text)}
+.quiz-opt:hover{border-color:var(--blue);color:var(--blue)}
+.quiz-opt.selected-opt{border-color:var(--blue);background:rgba(88,166,255,.15);color:var(--blue)}
+.quiz-opt.correct-opt{border-color:var(--green);background:rgba(63,185,80,.2);color:var(--green)}
+.quiz-opt.wrong-opt{border-color:var(--red);background:rgba(248,81,73,.15);color:var(--red)}
+.quiz-reason{font-size:11px;margin-top:6px;padding:6px;border-radius:4px;background:var(--card2)}
+.quiz-bar{display:flex;align-items:center;gap:10px;margin:10px 0}
+.quiz-score-disp{font-size:13px;color:var(--muted)}
+.quiz-score-num{font-size:18px;font-weight:700;color:var(--blue)}
+/* BUTTONS */
+.btn{padding:8px 20px;border-radius:8px;border:none;cursor:pointer;font-size:14px;font-weight:600;font-family:inherit;transition:.2s}
+.btn-primary{background:var(--blue);color:#000}
+.btn-primary:hover{background:#79B8FF}
+.btn-secondary{background:var(--card2);color:var(--text);border:1px solid var(--border)}
+.btn-secondary:hover{border-color:var(--blue);color:var(--blue)}
+.btn-green{background:var(--green);color:#000}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+/* MODAL */
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center;z-index:99;opacity:0;pointer-events:none;transition:.3s}
+#modal.show{opacity:1;pointer-events:all}
+.modal-box{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:32px;text-align:center;max-width:380px;width:90%}
+.modal-score{font-size:48px;font-weight:700;color:var(--blue)}
+.modal-title{font-size:20px;font-weight:700;margin:8px 0}
+.modal-msg{color:var(--muted);font-size:14px;margin-bottom:20px}
+/* TECHNIQUE LAB */
+.tech-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.angle-btns{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.angle-btn{padding:8px 14px;border-radius:8px;border:1px solid var(--border);background:var(--card2);color:var(--muted);cursor:pointer;font-size:13px;transition:.2s;font-family:inherit}
+.angle-btn.active{background:rgba(88,166,255,.2);color:var(--blue);border-color:var(--blue)}
+/* COMPARISON BARS */
+.param-bar-wrap{margin-top:6px}
+.param-bar-row{display:flex;align-items:center;gap:8px;margin:4px 0}
+.param-bar-label{width:80px;font-size:12px;color:var(--muted);text-align:right}
+.param-bar-track{flex:1;background:var(--border);height:10px;border-radius:5px;overflow:hidden}
+.param-bar-fill{height:100%;border-radius:5px;transition:width .4s}
+.param-bar-val{width:45px;font-size:12px;font-weight:700;color:var(--text)}
+/* BEAD SVG */
+svg.bead-svg{display:block;margin:0 auto;overflow:visible}
+/* confetti */
+@keyframes confFall{0%{transform:translateY(0) rotate(0);opacity:1}100%{transform:translateY(110vh) rotate(720deg);opacity:0}}
+/* RESPONSIVE */
+@media(max-width:600px){
+  .equip-wrap,.info-grid,.quiz-grid,.tech-grid{grid-template-columns:1fr}
+  .quiz-opts{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div style="background:#0f0a1a;border:1px solid #D2A8FF55;border-radius:8px;padding:10px 14px;margin:10px 16px 0">
+  <span style="font-size:11px;color:#D2A8FF;font-weight:700">📋 ผลลัพธ์การเรียนรู้ รายวิชา 30103-2004 เทคโนโลยีการเชื่อม (M4 SMAW)</span>
+  <div style="margin-top:6px"><span style="display:inline-block;margin:3px 4px;padding:3px 9px;border-radius:12px;background:#1c1430;border:1px solid #D2A8FF44;font-size:11px;color:#C9D1D9"><span style="color:#D2A8FF">CLO1</span> ทักษะ: เชื่อม SMAW ตามมาตรฐาน</span><span style="display:inline-block;margin:3px 4px;padding:3px 9px;border-radius:12px;background:#1c1430;border:1px solid #D2A8FF44;font-size:11px;color:#C9D1D9"><span style="color:#D2A8FF">CLO2</span> วิเคราะห์จุดบกพร่อง วิธีแก้ไข</span><span style="display:inline-block;margin:3px 4px;padding:3px 9px;border-radius:12px;background:#1c1430;border:1px solid #D2A8FF44;font-size:11px;color:#C9D1D9"><span style="color:#D2A8FF">CLO3</span> รอบคอบ ปลอดภัย</span></div>
+</div>
+
+<nav>
+  <span class="logo">⚡ เทคโนโลยีการเชื่อม</span>
+  <a href="M1_OAW_Equipment.html">M1 อุปกรณ์OAW</a>
+  <a href="M2_OAW_Flame.html">M2 เปลวไฟ</a>
+  <a href="M3_OAW_Technique.html">M3 เทคนิคOAW</a>
+  <a href="M4_SMAW_Parameters.html" class="active">M4 SMAW</a>
+  <a href="M5_GMAW_Parameters.html">M5 GMAW</a>
+  <a href="M6_GTAW_Parameters.html">M6 GTAW</a>
+</nav>
+
+<div class="prog-wrap">
+  <div class="prog-bar"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+  <div class="prog-label" id="prog-label">เริ่มต้น — สำรวจแต่ละหัวข้อ</div>
+</div>
+
+<div class="tab-nav">
+  <button class="tab-btn active" onclick="switchTab('equip',this)">🔌 อุปกรณ์ SMAW</button>
+  <button class="tab-btn" onclick="switchTab('current',this)">⚡ กระแสไฟ &amp; ระยะอารก</button>
+  <button class="tab-btn" onclick="switchTab('tech',this)">🛠 ความเร็ว &amp; มุมลวด</button>
+  <button class="tab-btn" onclick="switchTab('quiz',this)">📝 แบบทดสอบ</button>
+  <button class="tab-btn" onclick="switchTab('defects',this)">⚠️ จุดบกพร่อง</button>
+</div>
+
+<!-- TAB 1: EQUIPMENT -->
+<div id="tab-equip" class="tab-content active">
+  <div style="margin-bottom:12px">
+    <h2 style="font-size:18px;color:var(--blue)">การเชื่อมอาร์กลวดเชื่อมหุ้มฟลักซ์ (SMAW)</h2>
+    <p style="color:var(--muted);font-size:13px;margin-top:4px">Shielded Metal Arc Welding — ใช้ลวดเชื่อมหุ้มฟลักซ์สร้างอาร์ก แก๊สจากฟลักซ์ปกคลุมบ่อหลอมละลาย</p>
+  </div>
+  <div class="equip-wrap">
+    <div class="equip-svg-wrap">
+      <svg width="100%" viewBox="0 0 480 310" id="equip-svg" style="max-width:480px">
+        <defs>
+          <linearGradient id="machGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#2A3B5C"/>
+            <stop offset="100%" stop-color="#1A2535"/>
+          </linearGradient>
+          <linearGradient id="wpGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#555"/>
+            <stop offset="100%" stop-color="#333"/>
+          </linearGradient>
+          <linearGradient id="beadGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#FF8C42"/>
+            <stop offset="100%" stop-color="#CC5500"/>
+          </linearGradient>
+          <filter id="arcGlow">
+            <feGaussianBlur stdDeviation="3" result="b"/>
+            <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+        </defs>
+        <!-- Grid bg -->
+        <rect width="480" height="310" fill="#080C12" rx="8"/>
+        <!-- POWER SOURCE -->
+        <rect x="20" y="80" width="100" height="130" rx="8" fill="url(#machGrad)" stroke="#3A5080" stroke-width="1.5" id="eq-machine" class="equip-hotspot" style="cursor:pointer"/>
+        <rect x="28" y="90" width="84" height="45" rx="4" fill="#0A1525" stroke="#1E3A5F"/>
+        <text x="70" y="108" fill="#58A6FF" font-size="10" text-anchor="middle">WELDER</text>
+        <text x="70" y="122" fill="#3FB950" font-size="14" text-anchor="middle" font-weight="bold">220A</text>
+        <text x="70" y="135" fill="#888" font-size="8" text-anchor="middle">DC/AC</text>
+        <rect x="30" y="144" width="60" height="12" rx="2" fill="#0A1525" stroke="#2A4060"/>
+        <rect x="31" y="145" width="38" height="10" rx="1" fill="#D29922"/>
+        <circle cx="108" cy="150" r="5" fill="#1E3A5F" stroke="#58A6FF"/>
+        <circle cx="108" cy="170" r="5" fill="#1E3A5F" stroke="#F85149"/>
+        <text x="70" y="175" fill="#888" font-size="8" text-anchor="middle">เครื่องเชื่อม</text>
+        <text x="70" y="185" fill="#888" font-size="8" text-anchor="middle">AC/DC</text>
+        <!-- ELECTRODE CABLE (blue - positive) -->
+        <path d="M 113 150 C 140 150 140 80 180 80" stroke="#4A90E2" stroke-width="5" fill="none" stroke-linecap="round" id="eq-cable-e" class="equip-hotspot" style="cursor:pointer"/>
+        <!-- GROUND CABLE (red) -->
+        <path d="M 113 170 C 140 170 140 260 340 260" stroke="#E25050" stroke-width="5" fill="none" stroke-linecap="round" id="eq-cable-g" class="equip-hotspot" style="cursor:pointer"/>
+        <!-- ELECTRODE HOLDER -->
+        <rect x="168" y="62" width="40" height="22" rx="6" fill="#5A4020" stroke="#8B6030" stroke-width="1.5" id="eq-holder" class="equip-hotspot" style="cursor:pointer"/>
+        <rect x="174" y="68" width="28" height="10" rx="3" fill="#3A2810"/>
+        <text x="188" y="57" fill="#F78166" font-size="9" text-anchor="middle">ที่จับลวด</text>
+        <!-- ELECTRODE -->
+        <line x1="208" y1="73" x2="295" y2="145" stroke="#D0A060" stroke-width="6" id="eq-electrode" class="equip-hotspot" style="cursor:pointer"/>
+        <line x1="208" y1="73" x2="295" y2="145" stroke="#F0C080" stroke-width="3.5"/>
+        <!-- Flux coating dots -->
+        <line x1="215" y1="80" x2="285" y2="138" stroke="#8B6030" stroke-width="8" opacity="0.4"/>
+        <text x="235" y="98" fill="#D29922" font-size="9" transform="rotate(42,235,98)">ฟลักซ์หุ้ม</text>
+        <!-- ARC -->
+        <g id="eq-arc" class="equip-hotspot" style="cursor:pointer">
+          <line x1="295" y1="145" x2="295" y2="195" stroke="#7DC4FF" stroke-width="2" stroke-dasharray="4,3" opacity="0.8"/>
+          <ellipse cx="295" cy="168" rx="18" ry="25" fill="rgba(88,166,255,0.12)" filter="url(#arcGlow)"/>
+          <text x="320" y="170" fill="#7DC4FF" font-size="10">อาร์ก</text>
+          <!-- Arc flicker lines -->
+          <line x1="286" y1="155" x2="290" y2="175" stroke="#A0D8FF" stroke-width="1" opacity="0.6"/>
+          <line x1="304" y1="155" x2="300" y2="175" stroke="#A0D8FF" stroke-width="1" opacity="0.6"/>
+        </g>
+        <!-- WORKPIECE -->
+        <rect x="200" y="195" width="240" height="40" rx="4" fill="url(#wpGrad)" stroke="#555" stroke-width="1.5" id="eq-workpiece" class="equip-hotspot" style="cursor:pointer"/>
+        <!-- Weld pool -->
+        <ellipse cx="295" cy="196" rx="25" ry="8" fill="#FF6B00" opacity="0.7"/>
+        <!-- Bead (solidified) -->
+        <ellipse cx="240" cy="195" rx="28" ry="5" fill="url(#beadGrad)" id="eq-bead" class="equip-hotspot" style="cursor:pointer"/>
+        <!-- Slag on top -->
+        <ellipse cx="240" cy="190" rx="26" ry="4" fill="#5A3A1A" opacity="0.8"/>
+        <!-- Ground clamp -->
+        <rect x="328" y="250" width="24" height="16" rx="3" fill="#3A3A3A" stroke="#666" id="eq-ground" class="equip-hotspot" style="cursor:pointer"/>
+        <line x1="340" y1="250" x2="340" y2="235" stroke="#666" stroke-width="2"/>
+        <text x="340" y="284" fill="#888" font-size="8" text-anchor="middle">สายดิน</text>
+        <!-- Labels -->
+        <text x="120" y="78" fill="#4A90E2" font-size="9">สายอิเลคโทรด (+)</text>
+        <text x="178" y="272" fill="#E25050" font-size="9">สายดิน (−)</text>
+        <text x="295" y="248" fill="#888" font-size="9" text-anchor="middle">ชิ้นงาน</text>
+        <!-- Smoke wisps -->
+        <path d="M 285 145 Q 275 130 280 115 Q 285 100 278 88" stroke="#888" stroke-width="1.5" fill="none" opacity="0.4" stroke-linecap="round"/>
+        <path d="M 295 145 Q 300 128 297 112 Q 293 96 298 82" stroke="#888" stroke-width="1.5" fill="none" opacity="0.3" stroke-linecap="round"/>
+        <!-- Spatter dots -->
+        <circle cx="275" cy="180" r="2" fill="#FF8C00" opacity="0.6"/>
+        <circle cx="315" cy="175" r="2" fill="#FF8C00" opacity="0.5"/>
+        <circle cx="310" cy="188" r="1.5" fill="#FF8C00" opacity="0.4"/>
+      </svg>
+    </div>
+    <div class="equip-info">
+      <p style="font-size:12px;color:var(--muted);margin-bottom:8px">คลิกที่ส่วนประกอบในภาพเพื่อดูรายละเอียด</p>
+      <ul class="equip-list" id="equip-list">
+        <li data-id="machine" onclick="showEquip('machine',this)">🔌 เครื่องเชื่อม (Power Source)</li>
+        <li data-id="cable-e" onclick="showEquip('cable-e',this)">🔵 สายอิเลคโทรด</li>
+        <li data-id="cable-g" onclick="showEquip('cable-g',this)">🔴 สายดิน (Ground)</li>
+        <li data-id="holder" onclick="showEquip('holder',this)">✋ ที่จับลวดเชื่อม</li>
+        <li data-id="electrode" onclick="showEquip('electrode',this)">🔩 ลวดเชื่อมหุ้มฟลักซ์</li>
+        <li data-id="arc" onclick="showEquip('arc',this)">⚡ อาร์ก (Arc)</li>
+        <li data-id="workpiece" onclick="showEquip('workpiece',this)">🔲 ชิ้นงาน + แนวเชื่อม</li>
+        <li data-id="ground" onclick="showEquip('ground',this)">🌍 ที่ต่อสายดิน</li>
+      </ul>
+      <div class="equip-detail" id="equip-detail">
+        👆 คลิกที่ส่วนประกอบด้านบนเพื่อดูรายละเอียด<br><br>
+        <span style="color:var(--muted)">SMAW ใช้ลวดเชื่อมที่หุ้มด้วยฟลักซ์ ฟลักซ์จะไหม้สร้างแก๊สปกคลุมบ่อหลอมละลายและสแลก ไม่ต้องใช้แก๊สปกคลุมจากภายนอก จึงเหมาะกับงานกลางแจ้ง</span>
+      </div>
+    </div>
+  </div>
+
+  <div style="margin-top:14px;padding:12px;background:var(--card2);border-radius:8px;border-left:3px solid var(--orange);font-size:13px;line-height:1.7">
+    <strong style="color:var(--orange)">หลักการทำงาน SMAW:</strong><br>
+    กระแสไฟไหลจากเครื่องเชื่อม → สายอิเลคโทรด → ลวดเชื่อม → <strong style="color:var(--blue)">อาร์ก (3,000–6,500°C)</strong> → ชิ้นงาน → สายดิน → เครื่องเชื่อม
+    ฟลักซ์ที่หุ้มลวดไหม้สร้างแก๊ส CO₂ + CO ปกคลุมบ่อหลอมละลาย และสร้างสแลกป้องกันการออกซิเดชัน
+  </div>
+</div>
+
+<!-- TAB 2: CURRENT & ARC LENGTH -->
+<div id="tab-current" class="tab-content">
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+    <!-- Current Panel -->
+    <div>
+      <h3 style="color:var(--blue);font-size:15px;margin-bottom:10px">⚡ กระแสไฟเชื่อม (Welding Current)</h3>
+      <div class="card">
+        <div class="slider-label">
+          <span>กระแสไฟ</span>
+          <span class="slider-val" id="cur-val">120 A</span>
+        </div>
+        <div style="display:flex;gap:6px;margin-bottom:6px;font-size:11px;color:var(--muted)">
+          <span>40A</span><span style="flex:1;text-align:center">⬛ ต่ำ ← เหมาะสม → สูง</span><span>220A</span>
+        </div>
+        <input type="range" id="cur-slider" min="40" max="220" value="120" oninput="updateCurrent()">
+        <div style="display:flex;justify-content:center;margin-top:8px">
+          <span class="status-badge" id="cur-status">🟢 เหมาะสม</span>
+        </div>
+        <!-- THICKNESS INDICATOR M4 -->
+        <div id="thick-box" style="margin-top:10px;background:#080C12;border:1px solid #30363D;border-radius:8px;padding:10px 14px">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+            <span style="font-size:12px;color:#8B949E">📐 ความหนาวัสดุที่เหมาะสม</span>
+            <span id="thick-val" style="font-size:16px;font-weight:700;color:#58A6FF">2–4 mm</span>
+          </div>
+          <div style="height:12px;background:#1c1c2a;border-radius:6px;overflow:hidden;margin-bottom:6px">
+            <div id="thick-bar" style="height:100%;border-radius:6px;background:linear-gradient(90deg,#58A6FF,#79C0FF);transition:.4s;width:35%"></div>
+          </div>
+          <div style="font-size:11px;color:#8B949E" id="thick-desc">เหมาะเชื่อม: เหล็กทั่วไป ความหนา 2–4 mm | ลวด 3.2 mm</div>
+        </div>
+      </div>
+      <!-- Bead SVG -->
+      <div style="background:#080C12;border-radius:10px;padding:10px;border:1px solid var(--border)">
+        <p style="font-size:11px;color:var(--muted);margin-bottom:4px;text-align:center">ภาพตัดขวางแนวเชื่อม</p>
+        <svg class="bead-svg" width="100%" viewBox="0 0 320 180" id="cur-bead-svg" style="max-width:320px">
+          <defs>
+            <linearGradient id="bGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#FF8C42" stop-opacity="0.9"/>
+              <stop offset="100%" stop-color="#CC5500" stop-opacity="0.7"/>
+            </linearGradient>
+            <linearGradient id="penGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#FF6B00" stop-opacity="0.5"/>
+              <stop offset="100%" stop-color="#AA3300" stop-opacity="0.3"/>
+            </linearGradient>
+            <linearGradient id="wpGrad2" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#444"/>
+              <stop offset="100%" stop-color="#222"/>
+            </linearGradient>
+          </defs>
+          <!-- Workpiece -->
+          <rect id="bead-wp" x="20" y="90" width="280" height="70" fill="url(#wpGrad2)" rx="3"/>
+          <!-- Penetration -->
+          <path id="bead-pen" d="" fill="url(#penGrad)" stroke="#FF6B00" stroke-width="0.5"/>
+          <!-- Bead crown -->
+          <path id="bead-crown" d="" fill="url(#bGrad)" stroke="#FF8C42" stroke-width="1.2"/>
+          <!-- Slag on top -->
+          <path id="bead-slag" d="" fill="#5A3A1A" opacity="0.7"/>
+          <!-- Surface line -->
+          <line x1="20" y1="90" x2="300" y2="90" stroke="#666" stroke-width="1.5" stroke-dasharray="4,4"/>
+          <!-- Dimension lines -->
+          <g id="bead-dims-cur"></g>
+          <!-- Spatter dots -->
+          <g id="bead-spatter"></g>
+          <!-- Labels -->
+          <text x="160" y="175" fill="var(--muted)" font-size="10" text-anchor="middle" id="bead-label">แนวเชื่อมเหมาะสม</text>
+        </svg>
+      </div>
+      <!-- Info panel -->
+      <div class="info-grid" style="margin-top:10px">
+        <div class="info-item" id="cur-info-bead">
+          <label>แนวเชื่อม</label>
+          <span id="cur-bead-text">กว้าง-ลึกพอดี สม่ำเสมอ</span>
+        </div>
+        <div class="info-item" id="cur-info-arc">
+          <label>อาร์ก</label>
+          <span id="cur-arc-text">เสถียร ควบคุมง่าย</span>
+        </div>
+        <div class="info-item" id="cur-info-pen">
+          <label>การซึมลึก</label>
+          <span id="cur-pen-text">เหมาะสม ดี</span>
+        </div>
+        <div class="info-item" id="cur-info-prob">
+          <label>ปัญหา</label>
+          <span id="cur-prob-text">—</span>
+        </div>
+      </div>
+    </div>
+    <!-- Arc Length Panel -->
+    <div>
+      <h3 style="color:var(--orange);font-size:15px;margin-bottom:10px">📏 ระยะอารก (Arc Length)</h3>
+      <div class="card">
+        <div class="slider-label">
+          <span>ระยะอารก</span>
+          <span class="slider-val" id="arc-val" style="color:var(--orange)">4 mm</span>
+        </div>
+        <div style="display:flex;gap:6px;margin-bottom:6px;font-size:11px;color:var(--muted)">
+          <span>1mm</span><span style="flex:1;text-align:center">สั้น ← เหมาะสม → ยาว</span><span>15mm</span>
+        </div>
+        <input type="range" id="arc-slider" min="1" max="15" value="4" oninput="updateArcLen()">
+        <div style="display:flex;justify-content:center;margin-top:8px">
+          <span class="status-badge" id="arc-status">🟢 เหมาะสม</span>
+        </div>
+      </div>
+      <!-- Arc Length bead SVG -->
+      <div style="background:#080C12;border-radius:10px;padding:10px;border:1px solid var(--border)">
+        <p style="font-size:11px;color:var(--muted);margin-bottom:4px;text-align:center">ภาพตัดขวางแนวเชื่อม</p>
+        <svg class="bead-svg" width="100%" viewBox="0 0 320 180" id="arc-bead-svg" style="max-width:320px">
+          <defs>
+            <linearGradient id="aGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#FB923C"/>
+              <stop offset="100%" stop-color="#C2410C"/>
+            </linearGradient>
+          </defs>
+          <rect id="arc-wp" x="20" y="90" width="280" height="70" fill="url(#wpGrad2)" rx="3"/>
+          <path id="arc-pen" d="" fill="url(#penGrad)" stroke="#FF6B00" stroke-width="0.5"/>
+          <path id="arc-crown" d="" fill="url(#aGrad)" stroke="#FB923C" stroke-width="1.2"/>
+          <path id="arc-slag" d="" fill="#5A3A1A" opacity="0.7"/>
+          <line x1="20" y1="90" x2="300" y2="90" stroke="#666" stroke-width="1.5" stroke-dasharray="4,4"/>
+          <g id="arc-pores"></g>
+          <g id="arc-dims"></g>
+          <text x="160" y="175" fill="var(--muted)" font-size="10" text-anchor="middle" id="arc-label">แนวเชื่อมดี</text>
+        </svg>
+      </div>
+      <div class="info-grid" style="margin-top:10px">
+        <div class="info-item" id="arc-info-shape">
+          <label>รูปร่างแนวเชื่อม</label>
+          <span id="arc-shape-text">กว้าง-ลึกสมดุล</span>
+        </div>
+        <div class="info-item" id="arc-info-arc">
+          <label>อาร์ก</label>
+          <span id="arc-arc-text">เสถียร สม่ำเสมอ</span>
+        </div>
+        <div class="info-item" id="arc-info-vol">
+          <label>แรงดัน</label>
+          <span id="arc-vol-text">~20-25 V เหมาะสม</span>
+        </div>
+        <div class="info-item" id="arc-info-prob">
+          <label>ปัญหา</label>
+          <span id="arc-prob-text">—</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Current vs Electrode size reference -->
+  <div class="card" style="margin-top:14px">
+    <div class="card-title">📊 ตารางอ้างอิง — ขนาดลวดเชื่อม vs กระแสที่เหมาะสม (AWS)</div>
+    <div style="overflow-x:auto">
+      <table style="width:100%;border-collapse:collapse;font-size:13px">
+        <thead>
+          <tr style="background:var(--card);color:var(--blue)">
+            <th style="padding:8px;text-align:left;border-bottom:1px solid var(--border)">ขนาดลวด (mm)</th>
+            <th style="padding:8px;text-align:center;border-bottom:1px solid var(--border)">1.6</th>
+            <th style="padding:8px;text-align:center;border-bottom:1px solid var(--border)">2.0</th>
+            <th style="padding:8px;text-align:center;border-bottom:1px solid var(--border)">2.5</th>
+            <th style="padding:8px;text-align:center;border-bottom:1px solid var(--border)">3.2</th>
+            <th style="padding:8px;text-align:center;border-bottom:1px solid var(--border)">4.0</th>
+            <th style="padding:8px;text-align:center;border-bottom:1px solid var(--border)">5.0</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="padding:8px;color:var(--muted);border-bottom:1px solid var(--border)">กระแส (A)</td>
+            <td style="padding:8px;text-align:center;border-bottom:1px solid var(--border);color:var(--green)">25–50</td>
+            <td style="padding:8px;text-align:center;border-bottom:1px solid var(--border);color:var(--green)">40–80</td>
+            <td style="padding:8px;text-align:center;border-bottom:1px solid var(--border);color:var(--green)">60–110</td>
+            <td style="padding:8px;text-align:center;border-bottom:1px solid var(--border);color:var(--green)">80–150</td>
+            <td style="padding:8px;text-align:center;border-bottom:1px solid var(--border);color:var(--green)">120–200</td>
+            <td style="padding:8px;text-align:center;border-bottom:1px solid var(--border);color:var(--green)">160–260</td>
+          </tr>
+          <tr>
+            <td style="padding:8px;color:var(--muted)">ระยะอารก (mm)</td>
+            <td style="padding:8px;text-align:center;color:var(--yellow)">1.5–2.5</td>
+            <td style="padding:8px;text-align:center;color:var(--yellow)">2–3</td>
+            <td style="padding:8px;text-align:center;color:var(--yellow)">2.5–4</td>
+            <td style="padding:8px;text-align:center;color:var(--yellow)">3–5</td>
+            <td style="padding:8px;text-align:center;color:var(--yellow)">3.5–6</td>
+            <td style="padding:8px;text-align:center;color:var(--yellow)">4–7</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- TAB 3: TECHNIQUE LAB -->
+<div id="tab-tech" class="tab-content">
+  <h3 style="color:var(--purple);font-size:16px;margin-bottom:12px">🛠 Lab: ความเร็วเชื่อม &amp; มุมลวดเชื่อม</h3>
+  <div class="tech-grid">
+    <!-- Controls -->
+    <div>
+      <!-- Speed slider -->
+      <div class="card">
+        <div class="card-title">🚀 ความเร็วเชื่อม (Travel Speed)</div>
+        <div class="slider-label">
+          <span style="font-size:13px">ความเร็ว</span>
+          <span id="spd-val" style="font-size:18px;font-weight:700;color:var(--purple)">150 mm/min</span>
+        </div>
+        <input type="range" id="spd-slider" min="50" max="300" value="150" oninput="updateTech()" style="accent-color:var(--purple)">
+        <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:4px">
+          <span>50 (ช้ามาก)</span><span>เหมาะสม</span><span>300 (เร็วมาก)</span>
+        </div>
+        <div style="display:flex;justify-content:center;margin-top:6px">
+          <span class="status-badge" id="spd-status">🟢 เหมาะสม</span>
+        </div>
+      </div>
+
+      <!-- Electrode Angle -->
+      <div class="card">
+        <div class="card-title">📐 มุมลวดเชื่อม (Electrode Angle)</div>
+        <p style="font-size:12px;color:var(--muted);margin-bottom:8px">มุมทำงาน = 90° ± 15° ตามทิศทางเชื่อม</p>
+        <div class="angle-btns">
+          <button class="angle-btn" onclick="setAngle('fore',this)">↙ เอียงหน้า<br><small>Forehand 10–15°</small></button>
+          <button class="angle-btn active" onclick="setAngle('vert',this)">⬆ ตั้งฉาก<br><small>Vertical 90°</small></button>
+          <button class="angle-btn" onclick="setAngle('back',this)">↗ เอียงหลัง<br><small>Backhand 10–15°</small></button>
+        </div>
+        <div id="angle-desc" style="margin-top:10px;font-size:12px;color:var(--text);background:#0D1117;padding:10px;border-radius:6px;border-left:3px solid var(--purple)">
+          มุมลวดตั้งฉาก 90°: การซึมลึกปานกลาง แนวเชื่อมสมมาตร เหมาะกับงานทั่วไป
+        </div>
+      </div>
+
+      <!-- Speed effect display -->
+      <div class="card">
+        <div class="card-title">📊 ผลกระทบต่อแนวเชื่อม</div>
+        <div class="param-bar-wrap">
+          <div class="param-bar-row">
+            <span class="param-bar-label">ความกว้าง</span>
+            <div class="param-bar-track"><div class="param-bar-fill" id="bar-width" style="background:var(--blue);width:60%"></div></div>
+            <span class="param-bar-val" id="bar-width-v">6 mm</span>
+          </div>
+          <div class="param-bar-row">
+            <span class="param-bar-label">ความสูง</span>
+            <div class="param-bar-track"><div class="param-bar-fill" id="bar-height" style="background:var(--orange);width:50%"></div></div>
+            <span class="param-bar-val" id="bar-height-v">3 mm</span>
+          </div>
+          <div class="param-bar-row">
+            <span class="param-bar-label">ซึมลึก</span>
+            <div class="param-bar-track"><div class="param-bar-fill" id="bar-pen" style="background:var(--green);width:55%"></div></div>
+            <span class="param-bar-val" id="bar-pen-v">3 mm</span>
+          </div>
+          <div class="param-bar-row">
+            <span class="param-bar-label">ความร้อน</span>
+            <div class="param-bar-track"><div class="param-bar-fill" id="bar-heat" style="background:var(--red);width:50%"></div></div>
+            <span class="param-bar-val" id="bar-heat-v">กลาง</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Visualization -->
+    <div>
+      <div style="background:#080C12;border-radius:10px;padding:14px;border:1px solid var(--border)">
+        <p style="font-size:12px;color:var(--muted);margin-bottom:8px;text-align:center">ภาพตัดขวางแนวเชื่อม (มุมมองด้านหน้า)</p>
+        <svg width="100%" viewBox="0 0 300 220" id="tech-svg" style="max-width:300px;display:block;margin:0 auto">
+          <defs>
+            <linearGradient id="techBeadGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#BC8CFF"/>
+              <stop offset="100%" stop-color="#7048C0"/>
+            </linearGradient>
+          </defs>
+          <rect x="10" y="100" width="280" height="80" fill="url(#wpGrad2)" rx="3"/>
+          <path id="tech-pen" d="" fill="rgba(188,140,255,0.25)" stroke="rgba(188,140,255,0.5)" stroke-width="0.8"/>
+          <path id="tech-crown" d="" fill="url(#techBeadGrad)" stroke="#BC8CFF" stroke-width="1.2"/>
+          <line x1="10" y1="100" x2="290" y2="100" stroke="#555" stroke-width="1.5" stroke-dasharray="4,4"/>
+          <!-- Electrode line showing angle -->
+          <line id="tech-elec" x1="150" y1="40" x2="150" y2="100" stroke="#D0A060" stroke-width="4" stroke-linecap="round"/>
+          <!-- Direction arrow -->
+          <path id="tech-dir-arrow" d="M 70 50 L 120 50" stroke="var(--yellow)" stroke-width="2" marker-end="url(#arrow)"/>
+          <defs>
+            <marker id="arrow" markerWidth="8" markerHeight="8" refX="4" refY="3" orient="auto">
+              <path d="M 0 0 L 8 3 L 0 6 Z" fill="var(--yellow)"/>
+            </marker>
+          </defs>
+          <text x="95" y="44" fill="var(--yellow)" font-size="9" text-anchor="middle">ทิศทางเชื่อม</text>
+          <g id="tech-dims"></g>
+          <g id="tech-problems"></g>
+          <text x="150" y="210" fill="var(--muted)" font-size="10" text-anchor="middle" id="tech-label">แนวเชื่อมเหมาะสม</text>
+        </svg>
+      </div>
+
+      <!-- Angle visualization SVG -->
+      <div style="background:#080C12;border-radius:10px;padding:14px;border:1px solid var(--border);margin-top:10px">
+        <p style="font-size:12px;color:var(--muted);margin-bottom:8px;text-align:center">มุมลวดเชื่อม (มุมมองด้านข้าง)</p>
+        <svg width="100%" viewBox="0 0 280 160" id="angle-svg" style="max-width:280px;display:block;margin:0 auto">
+          <!-- Workpiece baseline -->
+          <rect x="20" y="115" width="240" height="25" fill="#333" rx="2"/>
+          <line x1="20" y1="115" x2="260" y2="115" stroke="#555" stroke-width="1"/>
+          <!-- Weld bead on workpiece -->
+          <ellipse cx="140" cy="115" rx="35" ry="7" fill="#7048C0" opacity="0.8" id="angle-bead-top"/>
+          <!-- Electrode -->
+          <line id="angle-elec" x1="140" y1="115" x2="140" y2="45" stroke="#D0A060" stroke-width="6" stroke-linecap="round"/>
+          <line id="angle-elec2" x1="140" y1="115" x2="140" y2="48" stroke="#F0C080" stroke-width="3.5" stroke-linecap="round"/>
+          <!-- Angle arc indicator -->
+          <path id="angle-arc" d="" fill="none" stroke="var(--purple)" stroke-width="1.5" stroke-dasharray="3,2"/>
+          <text id="angle-deg-text" x="155" y="95" fill="var(--purple)" font-size="11" font-weight="bold">90°</text>
+          <!-- Direction label -->
+          <text x="30" y="108" fill="var(--yellow)" font-size="9">← ทิศทาง</text>
+          <!-- Vertical reference -->
+          <line x1="140" y1="115" x2="140" y2="40" stroke="#444" stroke-width="1" stroke-dasharray="3,3"/>
+          <!-- Bead cross-sections for comparison -->
+          <text x="140" y="155" fill="var(--muted)" font-size="9" text-anchor="middle" id="angle-label">มุมตั้งฉาก — ซึมลึกปานกลาง</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- Speed effect table -->
+  <div class="card" style="margin-top:12px">
+    <div class="card-title">📋 ผลของความเร็วเชื่อมต่อแนวเชื่อม</div>
+    <div style="overflow-x:auto">
+      <table style="width:100%;border-collapse:collapse;font-size:13px">
+        <thead>
+          <tr style="background:var(--card);color:var(--purple)">
+            <th style="padding:8px;text-align:left;border-bottom:1px solid var(--border)">ความเร็ว</th>
+            <th style="padding:8px;border-bottom:1px solid var(--border)">ความกว้าง</th>
+            <th style="padding:8px;border-bottom:1px solid var(--border)">ซึมลึก</th>
+            <th style="padding:8px;border-bottom:1px solid var(--border)">ความร้อน</th>
+            <th style="padding:8px;text-align:left;border-bottom:1px solid var(--border)">ปัญหา</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="padding:8px;color:var(--red);border-bottom:1px solid var(--border)">ช้าเกินไป (&lt;80)</td>
+            <td style="padding:8px;text-align:center;border-bottom:1px solid var(--border)">กว้างมาก</td>
+            <td style="padding:8px;text-align:center;border-bottom:1px solid var(--border)">ตื้น</td>
+            <td style="padding:8px;text-align:center;border-bottom:1px solid var(--border)">สูง</td>
+            <td style="padding:8px;color:var(--red);border-bottom:1px solid var(--border)">ทะลุ, บิดเบี้ยว, แนวเชื่อมนูนสูง</td>
+          </tr>
+          <tr style="background:rgba(63,185,80,0.05)">
+            <td style="padding:8px;color:var(--green);border-bottom:1px solid var(--border)">เหมาะสม (100–200)</td>
+            <td style="padding:8px;text-align:center;border-bottom:1px solid var(--border)">พอดี</td>
+            <td style="padding:8px;text-align:center;border-bottom:1px solid var(--border)">เหมาะสม</td>
+            <td style="padding:8px;text-align:center;border-bottom:1px solid var(--border)">ดี</td>
+            <td style="padding:8px;color:var(--green);border-bottom:1px solid var(--border)">แนวเชื่อมสมบูรณ์</td>
+          </tr>
+          <tr>
+            <td style="padding:8px;color:var(--orange)">เร็วเกินไป (&gt;250)</td>
+            <td style="padding:8px;text-align:center">แคบมาก</td>
+            <td style="padding:8px;text-align:center">ตื้น</td>
+            <td style="padding:8px;text-align:center">ต่ำ</td>
+            <td style="padding:8px;color:var(--orange)">ไม่หลอมสมบูรณ์, Cold lap, แนวขาด</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- TAB 4: QUIZ -->
+<div id="tab-quiz" class="tab-content">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:8px">
+    <h3 style="font-size:16px;color:var(--blue)">📝 แบบทดสอบ — SMAW</h3>
+    <div class="quiz-bar">
+      <span class="quiz-score-disp">ตอบแล้ว <span class="quiz-score-num" id="quiz-score">0</span>/<span id="quiz-total">7</span></span>
+    </div>
+  </div>
+  <div class="quiz-grid" id="quiz-grid"></div>
+  <div class="btn-row" style="margin-top:14px">
+    <button class="btn btn-primary" onclick="checkAllQuiz()">✅ ตรวจคำตอบ</button>
+    <button class="btn btn-secondary" onclick="resetQuiz()">🔄 ทำใหม่</button>
+  </div>
+</div>
+
+<div id="tab-defects" class="tab-content" style="display:none">
+<style id="dv2style">
+.dv2-wrap{padding:16px}
+.dv2-intro{border-radius:10px;padding:11px 15px;margin-bottom:16px;font-size:12px;color:#C9D1D9;display:flex;align-items:center;gap:10px}
+.dv2-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px}
+.dv2-card{background:#161B22;border:1px solid #30363D;border-radius:12px;overflow:hidden}
+.dv2-top{display:flex;gap:0;border-bottom:1px solid #21262D}
+.dv2-svg-box{flex-shrink:0;width:200px;height:118px;background:#090E16;display:flex;align-items:center;justify-content:center;border-right:1px solid #21262D}
+.dv2-svg-box svg{width:200px;height:118px}
+.dv2-meta{padding:10px 12px;flex:1}
+.dv2-sev{font-size:10px;padding:2px 8px;border-radius:10px;font-weight:700;display:inline-block;margin-bottom:5px}
+.sev-red{background:#3D0000;color:#FF7B72}
+.sev-yel{background:#2A2500;color:#E3B341}
+.sev-grn{background:#002A10;color:#3FB950}
+.dv2-en{font-size:14px;font-weight:700;color:#E6EDF3}
+.dv2-th{font-size:12px;color:#8B949E;margin-top:1px}
+.dv2-iso{font-size:9px;color:#444;margin-top:4px;font-family:monospace}
+.dv2-analogy{margin:0 13px 10px;padding:7px 11px;background:#0D1117;border-radius:8px;font-size:12px;color:#C9D1D9;line-height:1.5;border-left:3px solid #E3B341}
+.dv2-body{display:grid;grid-template-columns:1fr 1fr;gap:0;padding:0 13px 13px}
+.dv2-col-t{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin:8px 0 5px}
+.dv2-pill{display:flex;align-items:flex-start;gap:5px;margin:3px 0;font-size:11.5px;color:#C9D1D9;line-height:1.4}
+.dv2-step{display:flex;align-items:flex-start;gap:6px;margin:3px 0;font-size:11.5px;color:#C9D1D9;line-height:1.4}
+.dv2-num{flex-shrink:0;width:17px;height:17px;border-radius:50%;background:#21262D;color:#79C0FF;font-size:9px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.dv2-sect{font-size:12px;font-weight:700;color:#8B949E;text-transform:uppercase;letter-spacing:1px;margin:18px 0 8px;padding-bottom:4px;border-bottom:1px solid #21262D}
+</style><div class="dv2-wrap"><div class="dv2-intro" style="background:#161B22;border:1px solid #58A6FF33">
+  <span style="font-size:24px">⚠️</span>
+  <div><b style="color:#58A6FF">ข้อบกพร่องที่พบบ่อยในการเชื่อม SMAW</b><br>
+  <span style="color:#8B949E">อ้างอิง BS EN ISO 6520-1 (TWI WIS1-40215) — เข้าใจสาเหตุ → ป้องกันได้ก่อนเกิด</span></div></div><div class="dv2-grid"><div class="dv2-card">
+  <div class="dv2-top">
+    <div class="dv2-svg-box"><svg viewBox="0 0 200 118" xmlns="http://www.w3.org/2000/svg">
+  <rect width="200" height="118" fill="#090E16"/>
+  <defs>
+  <linearGradient id="platem4a" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#2E3650"/>
+    <stop offset="100%" stop-color="#1A2030"/>
+  </linearGradient>
+  <radialGradient id="beadm4a" cx="50%" cy="35%" r="55%">
+    <stop offset="0%" stop-color="#5B9BD5" stop-opacity="1"/>
+    <stop offset="70%" stop-color="#1A4070" stop-opacity="0.9"/>
+    <stop offset="100%" stop-color="#0D1117" stop-opacity="0.7"/>
+  </radialGradient>
+  <radialGradient id="bubblem4a" cx="35%" cy="30%" r="60%">
+    <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.9"/>
+    <stop offset="50%" stop-color="#5B9BD5" stop-opacity="0.5"/>
+    <stop offset="100%" stop-color="#1A4070" stop-opacity="0.1"/>
+  </radialGradient>
+  <filter id="glowm4a" x="-40%" y="-40%" width="180%" height="180%">
+    <feGaussianBlur stdDeviation="3" result="blur"/>
+    <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="redglowm4a" x="-50%" y="-50%" width="200%" height="200%">
+    <feGaussianBlur stdDeviation="2.5" result="blur"/>
+    <feFlood flood-color="#FF3333" flood-opacity="0.6" result="color"/>
+    <feComposite in="color" in2="blur" operator="in" result="colored-blur"/>
+    <feMerge><feMergeNode in="colored-blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+</defs>
+  
+  <rect x="0" y="68" width="200" height="50" fill="url(#platem4a)"/>
+  <line x1="0" y1="76"  x2="200" y2="76"  stroke="rgba(255,255,255,.04)" stroke-width="1"/>
+  <line x1="0" y1="84" x2="200" y2="84" stroke="rgba(255,255,255,.03)" stroke-width="1"/>
+  <line x1="0" y1="92" x2="200" y2="92" stroke="rgba(255,255,255,.03)" stroke-width="1"/>
+  
+  <!-- Weld bead (proper geometry) -->
+  <path d="M22,68 C35,40 60,30 100,27 C140,30 165,40 178,68" 
+        fill="url(#beadm4a)"/>
+  <!-- Crown highlight shimmer -->
+  <path d="M50,38 Q100,28 150,38" 
+        fill="none" stroke="rgba(255,255,255,.18)" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- Weld toes -->
+  <circle cx="22" cy="68" r="2.5" fill="url(#beadm4a)" opacity=".7"/>
+  <circle cx="178" cy="68" r="2.5" fill="url(#beadm4a)" opacity=".7"/>
+  <!-- HAZ zone (subtle) -->
+  <path d="M22,68 C35,40 60,30 100,27 C140,30 165,40 178,68" 
+        fill="none" stroke="rgba(200,150,50,.15)" stroke-width="8"/>
+  <!-- Undercut groove LEFT (glowing red) -->
+  <path d="M22,68 Q12,74 13,64 Q15,55 23,58 Q21,62 22,68Z"
+        fill="#FF3333" filter="url(#redglowm4a)">
+    <animate attributeName="opacity" values=".5;1;.5" dur="1.8s" repeatCount="indefinite"/>
+  </path>
+  <!-- Undercut groove RIGHT -->
+  <path d="M178,68 Q188,74 187,64 Q185,55 177,58 Q179,62 178,68Z"
+        fill="#FF3333" filter="url(#redglowm4a)">
+    <animate attributeName="opacity" values=".5;1;.5" dur="1.8s" begin=".4s" repeatCount="indefinite"/>
+  </path>
+  <!-- Stress concentration arrows -->
+  <line x1="17" y1="105" x2="17" y2="75" stroke="#FF7B72" stroke-width="1.2" stroke-dasharray="3,2" opacity=".6"/>
+  <polygon points="17,68 13,78 21,78" fill="#FF7B72" opacity=".6"/>
+  <!-- Labels -->
+  <text x="2" y="52" fill="#FF7B72" font-size="8.5" font-family="sans-serif" font-weight="700">รอยบาก↗</text>
+  <text x="100" y="52" fill="#C9D1D9" font-size="9" text-anchor="middle" font-family="sans-serif">แนวเชื่อม</text>
+  <text x="100" y="100" fill="#8B949E" font-size="8" text-anchor="middle" font-family="sans-serif">โลหะแม่</text>
+</svg></div>
+    <div class="dv2-meta">
+      <div class="dv2-sev sev-red">🔴 อันตราย</div>
+      <div class="dv2-en">Undercut</div>
+      <div class="dv2-th">รอยตัดขอบแนวเชื่อม</div>
+      <div class="dv2-iso">BS EN ISO 6520-1 : 5.1</div>
+    </div>
+  </div>
+  <div class="dv2-analogy">💡 เหมือนขอบถนนยุบตัว — โลหะตรงขอบบางลง ทำให้เป็นจุดอ่อนรับแรงได้น้อย เสี่ยงรอยแตก Fatigue</div>
+  <div class="dv2-body">
+    <div><div class="dv2-col-t" style="color:#FF7B72">⚡ สาเหตุหลัก</div><div class="dv2-pill"><span style="color:#FF7B72">⚡</span> กระแสไฟสูงเกินไป</div><div class="dv2-pill"><span style="color:#FF7B72">⚡</span> Arc length ยาวเกิน</div><div class="dv2-pill"><span style="color:#FF7B72">⚡</span> แกว่งลวด Weaving กว้างเกิน</div></div>
+    <div><div class="dv2-col-t" style="color:#3FB950">✅ วิธีแก้</div><div class="dv2-step"><span class="dv2-num">1</span> ลดกระแส 10–15A</div><div class="dv2-step"><span class="dv2-num">2</span> Arc length ≈ เส้นผ่านลวดเชื่อม</div><div class="dv2-step"><span class="dv2-num">3</span> จำกัด Weave ≤ 3×∅ลวด</div></div>
+  </div>
+  </div>
+  <div style="margin:0 13px 12px;padding:8px 11px;background:#0D1117;border-radius:8px;border:1px solid #21262D;display:flex;gap:10px;align-items:flex-start">
+    <div style="flex-shrink:0;padding:3px 7px;background:#0D1E35;border:1px solid #F8514955;border-radius:6px;font-size:9px;font-weight:700;color:#F85149;font-family:monospace;white-space:nowrap">AWS D1.1:2020 §9.25.1.3</div>
+    <div style="font-size:11px;color:#C9D1D9;line-height:1.6"><b style="color:#F85149">เกณฑ์ยอมรับ: </b>≤ 1 mm (Static load) | ≤ 0.5 mm (Cyclic/fatigue)<br><span style="color:#8B949E">ลึกเกินถูกปฏิเสธ — ต้องเจียรแล้ว Re-weld ด้วย WPS ที่ qualified</span></div>
+  </div>
+</div><div class="dv2-card">
+  <div class="dv2-top">
+    <div class="dv2-svg-box"><svg viewBox="0 0 200 118" xmlns="http://www.w3.org/2000/svg">
+  <rect width="200" height="118" fill="#090E16"/>
+  <defs>
+  <linearGradient id="platem4b" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#2E3650"/>
+    <stop offset="100%" stop-color="#1A2030"/>
+  </linearGradient>
+  <radialGradient id="beadm4b" cx="50%" cy="35%" r="55%">
+    <stop offset="0%" stop-color="#5B9BD5" stop-opacity="1"/>
+    <stop offset="70%" stop-color="#1A4070" stop-opacity="0.9"/>
+    <stop offset="100%" stop-color="#0D1117" stop-opacity="0.7"/>
+  </radialGradient>
+  <radialGradient id="bubblem4b" cx="35%" cy="30%" r="60%">
+    <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.9"/>
+    <stop offset="50%" stop-color="#5B9BD5" stop-opacity="0.5"/>
+    <stop offset="100%" stop-color="#1A4070" stop-opacity="0.1"/>
+  </radialGradient>
+  <filter id="glowm4b" x="-40%" y="-40%" width="180%" height="180%">
+    <feGaussianBlur stdDeviation="3" result="blur"/>
+    <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="redglowm4b" x="-50%" y="-50%" width="200%" height="200%">
+    <feGaussianBlur stdDeviation="2.5" result="blur"/>
+    <feFlood flood-color="#FF3333" flood-opacity="0.6" result="color"/>
+    <feComposite in="color" in2="blur" operator="in" result="colored-blur"/>
+    <feMerge><feMergeNode in="colored-blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+</defs>
+  
+  <rect x="0" y="68" width="200" height="50" fill="url(#platem4b)"/>
+  <line x1="0" y1="76"  x2="200" y2="76"  stroke="rgba(255,255,255,.04)" stroke-width="1"/>
+  <line x1="0" y1="84" x2="200" y2="84" stroke="rgba(255,255,255,.03)" stroke-width="1"/>
+  <line x1="0" y1="92" x2="200" y2="92" stroke="rgba(255,255,255,.03)" stroke-width="1"/>
+  
+  <!-- Weld bead (proper geometry) -->
+  <path d="M22,68 C35,40 60,30 100,27 C140,30 165,40 178,68" 
+        fill="url(#beadm4b)"/>
+  <!-- Crown highlight shimmer -->
+  <path d="M50,38 Q100,28 150,38" 
+        fill="none" stroke="rgba(255,255,255,.18)" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- Weld toes -->
+  <circle cx="22" cy="68" r="2.5" fill="url(#beadm4b)" opacity=".7"/>
+  <circle cx="178" cy="68" r="2.5" fill="url(#beadm4b)" opacity=".7"/>
+  <!-- 3D spherical bubbles (radial gradient → looks like glass balls) -->
+  <circle cx="75"  cy="50" r="6.5" fill="url(#bubblem4b)" stroke="#5B9BD5" stroke-width=".8">
+    <animate attributeName="r" values="0;6.5" dur=".5s" begin=".3s" fill="freeze"/>
+    <animate attributeName="opacity" values="0;1"  dur=".4s" begin=".3s" fill="freeze"/>
+  </circle>
+  <circle cx="100" cy="43" r="5.5" fill="url(#bubblem4b)" stroke="#5B9BD5" stroke-width=".8">
+    <animate attributeName="r" values="0;5.5" dur=".5s" begin=".8s" fill="freeze"/>
+    <animate attributeName="opacity" values="0;1"  dur=".4s" begin=".8s" fill="freeze"/>
+  </circle>
+  <circle cx="125" cy="51" r="4.5" fill="url(#bubblem4b)" stroke="#5B9BD5" stroke-width=".8">
+    <animate attributeName="r" values="0;4.5" dur=".5s" begin="1.3s" fill="freeze"/>
+    <animate attributeName="opacity" values="0;1"  dur=".4s" begin="1.3s" fill="freeze"/>
+  </circle>
+  <circle cx="58"  cy="55" r="4.0" fill="url(#bubblem4b)" stroke="#5B9BD5" stroke-width=".8">
+    <animate attributeName="r" values="0;4.0" dur=".5s" begin="1.8s" fill="freeze"/>
+    <animate attributeName="opacity" values="0;1"  dur=".4s" begin="1.8s" fill="freeze"/>
+  </circle>
+  <circle cx="142" cy="47" r="3.5" fill="url(#bubblem4b)" stroke="#5B9BD5" stroke-width=".8">
+    <animate attributeName="r" values="0;3.5" dur=".5s" begin="2.3s" fill="freeze"/>
+    <animate attributeName="opacity" values="0;1"  dur=".4s" begin="2.3s" fill="freeze"/>
+  </circle>
+  <!-- Label -->
+  <text x="100" y="14" fill="#8B949E" font-size="9" text-anchor="middle" font-family="sans-serif">ฟองแก๊สกลมในโลหะ</text>
+  <text x="100" y="100" fill="#8B949E" font-size="8" text-anchor="middle" font-family="sans-serif">โลหะแม่</text>
+</svg></div>
+    <div class="dv2-meta">
+      <div class="dv2-sev sev-red">🔴 อันตราย</div>
+      <div class="dv2-en">Porosity</div>
+      <div class="dv2-th">รูพรุน / ฟองแก๊สในโลหะ</div>
+      <div class="dv2-iso">BS EN ISO 6520-1 : 2.1</div>
+    </div>
+  </div>
+  <div class="dv2-analogy">💡 เหมือนฟองอากาศในขนมปัง — ถ้ามีมากโลหะจะอ่อนแอ รั่วซึม และแตกง่ายขึ้น</div>
+  <div class="dv2-body">
+    <div><div class="dv2-col-t" style="color:#FF7B72">⚡ สาเหตุหลัก</div><div class="dv2-pill"><span style="color:#FF7B72">⚡</span> ลวดเชื่อมชื้น / Flux เสีย</div><div class="dv2-pill"><span style="color:#FF7B72">⚡</span> ผิวงานมีน้ำมัน สนิม หรือสี</div><div class="dv2-pill"><span style="color:#FF7B72">⚡</span> Arc length ยาวเกิน</div></div>
+    <div><div class="dv2-col-t" style="color:#3FB950">✅ วิธีแก้</div><div class="dv2-step"><span class="dv2-num">1</span> อบลวดเชื่อม 250–350°C ก่อนใช้</div><div class="dv2-step"><span class="dv2-num">2</span> ทำความสะอาดผิวด้วยแปรงลวด</div><div class="dv2-step"><span class="dv2-num">3</span> Arc length ≈ ∅ลวด</div></div>
+  </div>
+  </div>
+  <div style="margin:0 13px 12px;padding:8px 11px;background:#0D1117;border-radius:8px;border:1px solid #21262D;display:flex;gap:10px;align-items:flex-start">
+    <div style="flex-shrink:0;padding:3px 7px;background:#0D1E35;border:1px solid #E3B34155;border-radius:6px;font-size:9px;font-weight:700;color:#E3B341;font-family:monospace;white-space:nowrap">AWS D1.1:2020 §9.25.1.4</div>
+    <div style="font-size:11px;color:#C9D1D9;line-height:1.6"><b style="color:#E3B341">เกณฑ์ยอมรับ: </b>Pore เดี่ยว ≤ ⌀2.4 mm | Cluster: รวม ≤ 6 mm² ต่อ 25 mm weld<br><span style="color:#8B949E">Piping porosity ≤ 25 mm ต่อ 300 mm | เก็บลวด Low-H₂ ใน rod oven ≥ 150°C</span></div>
+  </div>
+</div><div class="dv2-card">
+  <div class="dv2-top">
+    <div class="dv2-svg-box"><svg viewBox="0 0 200 118" xmlns="http://www.w3.org/2000/svg">
+  <rect width="200" height="118" fill="#090E16"/>
+  <defs>
+  <linearGradient id="platem4c" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#2E3650"/>
+    <stop offset="100%" stop-color="#1A2030"/>
+  </linearGradient>
+  <radialGradient id="beadm4c" cx="50%" cy="35%" r="55%">
+    <stop offset="0%" stop-color="#5B9BD5" stop-opacity="1"/>
+    <stop offset="70%" stop-color="#1A4070" stop-opacity="0.9"/>
+    <stop offset="100%" stop-color="#0D1117" stop-opacity="0.7"/>
+  </radialGradient>
+  <radialGradient id="bubblem4c" cx="35%" cy="30%" r="60%">
+    <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.9"/>
+    <stop offset="50%" stop-color="#5B9BD5" stop-opacity="0.5"/>
+    <stop offset="100%" stop-color="#1A4070" stop-opacity="0.1"/>
+  </radialGradient>
+  <filter id="glowm4c" x="-40%" y="-40%" width="180%" height="180%">
+    <feGaussianBlur stdDeviation="3" result="blur"/>
+    <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="redglowm4c" x="-50%" y="-50%" width="200%" height="200%">
+    <feGaussianBlur stdDeviation="2.5" result="blur"/>
+    <feFlood flood-color="#FF3333" flood-opacity="0.6" result="color"/>
+    <feComposite in="color" in2="blur" operator="in" result="colored-blur"/>
+    <feMerge><feMergeNode in="colored-blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+</defs>
+  
+  <rect x="0" y="68" width="200" height="50" fill="url(#platem4c)"/>
+  <line x1="0" y1="76"  x2="200" y2="76"  stroke="rgba(255,255,255,.04)" stroke-width="1"/>
+  <line x1="0" y1="84" x2="200" y2="84" stroke="rgba(255,255,255,.03)" stroke-width="1"/>
+  <line x1="0" y1="92" x2="200" y2="92" stroke="rgba(255,255,255,.03)" stroke-width="1"/>
+  
+  <!-- Weld bead (proper geometry) -->
+  <path d="M22,68 C35,40 60,30 100,27 C140,30 165,40 178,68" 
+        fill="url(#beadm4c)"/>
+  <!-- Crown highlight shimmer -->
+  <path d="M50,38 Q100,28 150,38" 
+        fill="none" stroke="rgba(255,255,255,.18)" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- Weld toes -->
+  <circle cx="22" cy="68" r="2.5" fill="url(#beadm4c)" opacity=".7"/>
+  <circle cx="178" cy="68" r="2.5" fill="url(#beadm4c)" opacity=".7"/>
+  <!-- Slag blobs — irregular shapes (orange-yellow) with glow -->
+  <ellipse cx="72" cy="60" rx="14" ry="7"  fill="#C8840A" filter="url(#glowm4c)">
+    <animate attributeName="opacity" values=".6;1;.6" dur="2.2s" repeatCount="indefinite"/>
+  </ellipse>
+  <ellipse cx="105" cy="53" rx="9"  ry="5"  fill="#D4960E" filter="url(#glowm4c)">
+    <animate attributeName="opacity" values=".6;1;.6" dur="2.2s" begin=".5s" repeatCount="indefinite"/>
+  </ellipse>
+  <ellipse cx="132" cy="60" rx="7"  ry="4"  fill="#C8840A" filter="url(#glowm4c)">
+    <animate attributeName="opacity" values=".6;1;.6" dur="2.2s" begin=".9s" repeatCount="indefinite"/>
+  </ellipse>
+  <!-- Irregular edges on slag blobs -->
+  <path d="M60,60 Q64,54 72,57 Q80,54 86,60 Q82,67 72,66 Q62,67 60,60Z" fill="#E3A020" opacity=".7">
+    <animate attributeName="opacity" values=".5;.85;.5" dur="2.2s" repeatCount="indefinite"/>
+  </path>
+  <!-- Label -->
+  <text x="100" y="14" fill="#E3B341" font-size="9" text-anchor="middle" font-family="sans-serif">ตะกรันฝังในโลหะเชื่อม</text>
+  <text x="100" y="100" fill="#8B949E" font-size="8" text-anchor="middle" font-family="sans-serif">โลหะแม่</text>
+</svg></div>
+    <div class="dv2-meta">
+      <div class="dv2-sev sev-yel">🟡 ต้องระวัง</div>
+      <div class="dv2-en">Slag Inclusion</div>
+      <div class="dv2-th">ตะกรันฝังในโลหะ</div>
+      <div class="dv2-iso">BS EN ISO 6520-1 : 3.1</div>
+    </div>
+  </div>
+  <div class="dv2-analogy">💡 เหมือนขยะฝังใต้พื้นซีเมนต์ — มองไม่เห็นจากภายนอก แต่ทำให้คุณภาพแย่ลง ตรวจพบใน RT</div>
+  <div class="dv2-body">
+    <div><div class="dv2-col-t" style="color:#E3B341">⚡ สาเหตุหลัก</div><div class="dv2-pill"><span style="color:#E3B341">⚡</span> ไม่สกัดตะกรันระหว่างชั้น</div><div class="dv2-pill"><span style="color:#E3B341">⚡</span> ตะกรันไหลล้ำหน้า Arc</div><div class="dv2-pill"><span style="color:#E3B341">⚡</span> ผิวงานหรือร่องไม่เรียบ</div></div>
+    <div><div class="dv2-col-t" style="color:#3FB950">✅ วิธีแก้</div><div class="dv2-step"><span class="dv2-num">1</span> แปรง+สกัดตะกรันทุกชั้น</div><div class="dv2-step"><span class="dv2-num">2</span> ปรับมุมลวดให้ Arc นำหน้า</div><div class="dv2-step"><span class="dv2-num">3</span> เจียรผิวงานก่อนเชื่อม</div></div>
+  </div>
+  <div style="margin:0 13px 12px;padding:8px 11px;background:#0D1117;border-radius:8px;border:1px solid #21262D;display:flex;gap:10px;align-items:flex-start">
+    <div style="flex-shrink:0;padding:3px 7px;background:#0D1E35;border:1px solid #E3B34155;border-radius:6px;font-size:9px;font-weight:700;color:#E3B341;font-family:monospace;white-space:nowrap">AWS D1.1:2020 §9.25</div>
+    <div style="font-size:11px;color:#C9D1D9;line-height:1.6"><b style="color:#E3B341">เกณฑ์ยอมรับ: </b>ไม่ยอมรับใน CJP | Partial penetration: ≤ 1/3 ความหนาชิ้นงาน<br><span style="color:#8B949E">ต้องเจียรออกด้วย grinder / gouging แล้ว Re-weld</span></div>
+  </div>
+</div><div class="dv2-card">
+  <div class="dv2-top">
+    <div class="dv2-svg-box"><svg viewBox="0 0 200 118" xmlns="http://www.w3.org/2000/svg">
+  <rect width="200" height="118" fill="#090E16"/>
+  <defs>
+  <linearGradient id="platem4d" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#2E3650"/>
+    <stop offset="100%" stop-color="#1A2030"/>
+  </linearGradient>
+  <radialGradient id="beadm4d" cx="50%" cy="35%" r="55%">
+    <stop offset="0%" stop-color="#5B9BD5" stop-opacity="1"/>
+    <stop offset="70%" stop-color="#1A4070" stop-opacity="0.9"/>
+    <stop offset="100%" stop-color="#0D1117" stop-opacity="0.7"/>
+  </radialGradient>
+  <radialGradient id="bubblem4d" cx="35%" cy="30%" r="60%">
+    <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.9"/>
+    <stop offset="50%" stop-color="#5B9BD5" stop-opacity="0.5"/>
+    <stop offset="100%" stop-color="#1A4070" stop-opacity="0.1"/>
+  </radialGradient>
+  <filter id="glowm4d" x="-40%" y="-40%" width="180%" height="180%">
+    <feGaussianBlur stdDeviation="3" result="blur"/>
+    <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="redglowm4d" x="-50%" y="-50%" width="200%" height="200%">
+    <feGaussianBlur stdDeviation="2.5" result="blur"/>
+    <feFlood flood-color="#FF3333" flood-opacity="0.6" result="color"/>
+    <feComposite in="color" in2="blur" operator="in" result="colored-blur"/>
+    <feMerge><feMergeNode in="colored-blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+</defs>
+  <!-- Left plate -->
+  <rect x="0" y="38" width="85" height="80" fill="url(#platem4d)"/>
+  <line x1="0"  y1="46" x2="85"  y2="46" stroke="rgba(255,255,255,.04)" stroke-width="1"/>
+  <line x1="0"  y1="56" x2="85"  y2="56" stroke="rgba(255,255,255,.03)" stroke-width="1"/>
+  <!-- Right plate -->
+  <rect x="115" y="38" width="85" height="80" fill="url(#platem4d)"/>
+  <line x1="115" y1="46" x2="200" y2="46" stroke="rgba(255,255,255,.04)" stroke-width="1"/>
+  <line x1="115" y1="56" x2="200" y2="56" stroke="rgba(255,255,255,.03)" stroke-width="1"/>
+  <!-- Root gap (unfused) - highlighted -->
+  <rect x="85" y="60" width="30" height="58" fill="#0D1117"/>
+  <rect x="85" y="60" width="30" height="58" fill="#FF3333" opacity=".12">
+    <animate attributeName="opacity" values=".08;.2;.08" dur="1.8s" repeatCount="indefinite"/>
+  </rect>
+  <!-- Weld bead (partial - doesn't reach root) -->
+  <path d="M35,38 C50,18 75,10 100,8 C125,10 150,18 165,38" fill="url(#beadm4d)"/>
+  <path d="M60,28 Q100,18 140,28" fill="none" stroke="rgba(255,255,255,.15)" stroke-width="2"/>
+  <!-- Root gap label with arrow -->
+  <line x1="100" y1="85" x2="100" y2="65" stroke="#FF7B72" stroke-width="1.5">
+    <animate attributeName="opacity" values=".4;1;.4" dur="1.5s" repeatCount="indefinite"/>
+  </line>
+  <text x="100" y="97" fill="#FF7B72" font-size="8" text-anchor="middle" font-family="sans-serif">ไม่ทะลุรูท</text>
+  <text x="100" y="108" fill="#FF7B72" font-size="7" text-anchor="middle" font-family="sans-serif">Root Gap</text>
+  <text x="100" y="21" fill="#C9D1D9" font-size="8" text-anchor="middle" font-family="sans-serif">แนวเชื่อม</text>
+</svg></div>
+    <div class="dv2-meta">
+      <div class="dv2-sev sev-red">🔴 อันตรายมาก</div>
+      <div class="dv2-en">Lack of Root Penetration</div>
+      <div class="dv2-th">ไม่ทะลุรูท</div>
+      <div class="dv2-iso">BS EN ISO 6520-1 : 4.2</div>
+    </div>
+  </div>
+  <div class="dv2-analogy">💡 เหมือนเชื่อมแค่ผิวโดยไม่ได้หลอมถึงรูท — ดูภายนอกสวย แต่จุดรูทรับแรงไม่ได้</div>
+  <div class="dv2-body">
+    <div><div class="dv2-col-t" style="color:#FF7B72">⚡ สาเหตุหลัก</div><div class="dv2-pill"><span style="color:#FF7B72">⚡</span> กระแสต่ำ / Root gap แคบเกิน</div><div class="dv2-pill"><span style="color:#FF7B72">⚡</span> ลวดเชื่อมใหญ่เกินสำหรับ root run</div><div class="dv2-pill"><span style="color:#FF7B72">⚡</span> เชื่อม Vertical-down</div></div>
+    <div><div class="dv2-col-t" style="color:#3FB950">✅ วิธีแก้</div><div class="dv2-step"><span class="dv2-num">1</span> เพิ่มกระแส ลด Root face</div><div class="dv2-step"><span class="dv2-num">2</span> ใช้ลวดเส้นเล็กสำหรับ root run</div><div class="dv2-step"><span class="dv2-num">3</span> เปลี่ยนเป็น Vertical-up</div></div>
+  </div>
+  <div style="margin:0 13px 12px;padding:8px 11px;background:#0D1117;border-radius:8px;border:1px solid #21262D;display:flex;gap:10px;align-items:flex-start">
+    <div style="flex-shrink:0;padding:3px 7px;background:#0D1E35;border:1px solid #F8514955;border-radius:6px;font-size:9px;font-weight:700;color:#F85149;font-family:monospace;white-space:nowrap">AWS D1.1:2020 §9.25.1.1</div>
+    <div style="font-size:11px;color:#C9D1D9;line-height:1.6"><b style="color:#F85149">เกณฑ์ยอมรับ: </b>Zero tolerance ใน CJP weld — ไม่ยอมรับทุกกรณี<br><span style="color:#8B949E">PJP weld: ตรวจสอบตาม drawing requirement | ต้อง back-gouge + Re-weld</span></div>
+  </div>
+</div><div class="dv2-card">
+  <div class="dv2-top">
+    <div class="dv2-svg-box"><svg viewBox="0 0 200 118" xmlns="http://www.w3.org/2000/svg">
+  <rect width="200" height="118" fill="#090E16"/>
+  <defs>
+  <linearGradient id="platem4e" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#2E3650"/>
+    <stop offset="100%" stop-color="#1A2030"/>
+  </linearGradient>
+  <radialGradient id="beadm4e" cx="50%" cy="35%" r="55%">
+    <stop offset="0%" stop-color="#5B9BD5" stop-opacity="1"/>
+    <stop offset="70%" stop-color="#1A4070" stop-opacity="0.9"/>
+    <stop offset="100%" stop-color="#0D1117" stop-opacity="0.7"/>
+  </radialGradient>
+  <radialGradient id="bubblem4e" cx="35%" cy="30%" r="60%">
+    <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.9"/>
+    <stop offset="50%" stop-color="#5B9BD5" stop-opacity="0.5"/>
+    <stop offset="100%" stop-color="#1A4070" stop-opacity="0.1"/>
+  </radialGradient>
+  <filter id="glowm4e" x="-40%" y="-40%" width="180%" height="180%">
+    <feGaussianBlur stdDeviation="3" result="blur"/>
+    <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="redglowm4e" x="-50%" y="-50%" width="200%" height="200%">
+    <feGaussianBlur stdDeviation="2.5" result="blur"/>
+    <feFlood flood-color="#FF3333" flood-opacity="0.6" result="color"/>
+    <feComposite in="color" in2="blur" operator="in" result="colored-blur"/>
+    <feMerge><feMergeNode in="colored-blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+</defs>
+  
+  <rect x="0" y="68" width="200" height="50" fill="url(#platem4e)"/>
+  <line x1="0" y1="76"  x2="200" y2="76"  stroke="rgba(255,255,255,.04)" stroke-width="1"/>
+  <line x1="0" y1="84" x2="200" y2="84" stroke="rgba(255,255,255,.03)" stroke-width="1"/>
+  <line x1="0" y1="92" x2="200" y2="92" stroke="rgba(255,255,255,.03)" stroke-width="1"/>
+  <!-- HAZ zone -->
+  <path d="M22,68 C35,40 60,30 100,27 C140,30 165,40 178,68"
+        fill="none" stroke="rgba(255,150,0,.2)" stroke-width="12"/>
+  <text x="35" y="63" fill="rgba(255,150,0,.5)" font-size="7" font-family="sans-serif">HAZ</text>
+  
+  <!-- Weld bead (proper geometry) -->
+  <path d="M22,68 C35,40 60,30 100,27 C140,30 165,40 178,68" 
+        fill="url(#beadm4e)"/>
+  <!-- Crown highlight shimmer -->
+  <path d="M50,38 Q100,28 150,38" 
+        fill="none" stroke="rgba(255,255,255,.18)" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- Weld toes -->
+  <circle cx="22" cy="68" r="2.5" fill="url(#beadm4e)" opacity=".7"/>
+  <circle cx="178" cy="68" r="2.5" fill="url(#beadm4e)" opacity=".7"/>
+  <!-- Crack (drawn with animated stroke-dashoffset) -->
+  <polyline points="100,27 97,38 102,50 96,62 100,68"
+            fill="none" stroke="#FF4444" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"
+            stroke-dasharray="130"
+            filter="url(#redglowm4e)">
+    <animate attributeName="stroke-dashoffset" values="130;0" dur="1.8s" begin=".5s" fill="freeze"/>
+  </polyline>
+  <!-- Crack tip star (stress) -->
+  <circle cx="100" cy="68" r="3.5" fill="none" stroke="#FF7B72" stroke-width="1.5" opacity="0">
+    <animate attributeName="opacity" values="0;.9;0" dur="1.2s" begin="2.3s" repeatCount="indefinite"/>
+    <animate attributeName="r" values="2;5;2" dur="1.2s" begin="2.3s" repeatCount="indefinite"/>
+  </circle>
+  <!-- Labels -->
+  <text x="112" y="38" fill="#FF7B72" font-size="8.5" font-family="sans-serif">←รอยแตก</text>
+  <text x="100" y="100" fill="#8B949E" font-size="8" text-anchor="middle" font-family="sans-serif">โลหะแม่</text>
+</svg></div>
+    <div class="dv2-meta">
+      <div class="dv2-sev sev-red">🔴 อันตรายมาก</div>
+      <div class="dv2-en">Hydrogen Crack</div>
+      <div class="dv2-th">รอยแตกเย็น (HAZ Crack)</div>
+      <div class="dv2-iso">BS EN ISO 6520-1 : 1.2</div>
+    </div>
+  </div>
+  <div class="dv2-analogy">💡 เหมือนกระจกร้าวช้าๆ หลังติดตั้ง — เกิดหลายชั่วโมงหลังเชื่อม มองไม่เห็นด้วยตาเปล่า</div>
+  <div class="dv2-body">
+    <div><div class="dv2-col-t" style="color:#FF7B72">⚡ สาเหตุหลัก</div><div class="dv2-pill"><span style="color:#FF7B72">⚡</span> ไม่ Preheat เหล็กกล้าแข็ง (C>0.2%)</div><div class="dv2-pill"><span style="color:#FF7B72">⚡</span> ลวดเชื่อมชื้น (มี H₂)</div><div class="dv2-pill"><span style="color:#FF7B72">⚡</span> ความเค้นตกค้างสูง</div></div>
+    <div><div class="dv2-col-t" style="color:#3FB950">✅ วิธีแก้</div><div class="dv2-step"><span class="dv2-num">1</span> Preheat 100–200°C ก่อนเชื่อม</div><div class="dv2-step"><span class="dv2-num">2</span> ใช้ลวด Low-hydrogen อบแห้งก่อน</div><div class="dv2-step"><span class="dv2-num">3</span> ทำ PWHT หลังเชื่อม</div></div>
+  </div>
+  <div style="margin:0 13px 12px;padding:8px 11px;background:#0D1117;border-radius:8px;border:1px solid #21262D;display:flex;gap:10px;align-items:flex-start">
+    <div style="flex-shrink:0;padding:3px 7px;background:#0D1E35;border:1px solid #F8514955;border-radius:6px;font-size:9px;font-weight:700;color:#F85149;font-family:monospace;white-space:nowrap">AWS D1.1:2020 §9.25.1.2 + AWS D1.8</div>
+    <div style="font-size:11px;color:#C9D1D9;line-height:1.6"><b style="color:#F85149">เกณฑ์ยอมรับ: </b>Zero tolerance — ห้ามมีรอยแตกทุกชนิดและทุกขนาด<br><span style="color:#8B949E">Preheat ≥ 100°C | ใช้ Low-H₂ E7018 | ทำ PWHT หลังเชื่อม ตาม AWS D1.8</span></div>
+  </div>
+</div></div>
+<div style="margin-top:14px;padding:10px 14px;background:#161B22;border-radius:8px;border-left:3px solid #D2A8FF;font-size:12px;color:#C9D1D9">🎯 <b style="color:#D2A8FF">CLO3</b> — วิเคราะห์จุดบกพร่อง ระบุสาเหตุ และเสนอวิธีแก้ไขได้ถูกต้องตามมาตรฐาน BS EN ISO 6520-1</div></div></div>
+
+<!-- MODAL -->
+<div id="modal">
+  <div class="modal-box">
+    <div class="modal-score" id="modal-score">7/7</div>
+    <div class="modal-title" id="modal-title">ยอดเยี่ยม! 🌟</div>
+    <div class="modal-msg" id="modal-msg">เข้าใจ SMAW อย่างถ่องแท้!</div>
+    <div class="btn-row" style="justify-content:center">
+      <button class="btn btn-green" onclick="goToM5()">▶ ต่อไป M5 GMAW</button>
+      <button class="btn btn-secondary" onclick="closeModal()">ปิด</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ─────────────────────────────────────────
+   DATA
+───────────────────────────────────────── */
+const EQUIP_DATA = {
+  'machine': {
+    title:'🔌 เครื่องเชื่อม (Welding Machine / Power Source)',
+    desc:`จ่ายกระแสไฟสำหรับสร้างอาร์ก โดยทั่วไปมีสองชนิด:<br>
+    • <strong style="color:var(--blue)">DC (กระแสตรง)</strong> — อาร์กเสถียร ควบคุมง่าย เหมาะงานทั่วไป<br>
+    • <strong style="color:var(--orange)">AC (กระแสสลับ)</strong> — ราคาถูก เหมาะลวด E6011, E7014<br>
+    ช่วงกระแส: 20–500A ขึ้นกับขนาดเครื่องและลวดเชื่อม (AWS D1.1)`
+  },
+  'cable-e': {
+    title:'🔵 สายอิเลคโทรด (Electrode Cable)',
+    desc:`สายไฟขั้วบวก (+) จากเครื่องเชื่อมไปยังที่จับลวด<br>
+    • ทำจากทองแดงถักปลอกยาง กันความร้อน<br>
+    • ขนาดสาย: 35–95 mm² ตามกระแสสูงสุด<br>
+    • <strong style="color:var(--red)">ข้อควรระวัง:</strong> ห้ามม้วนขณะใช้งาน เพราะสร้างความต้านทานเพิ่ม`
+  },
+  'cable-g': {
+    title:'🔴 สายดิน (Ground / Work Cable)',
+    desc:`สายไฟขั้วลบ (−) จากเครื่องเชื่อมไปยังชิ้นงาน<br>
+    • ต้องต่อให้แน่นกับชิ้นงานหรือโต๊ะเชื่อม<br>
+    • การต่อสายดินที่ดีช่วยให้อาร์กเสถียร ลดปัญหา Arc blow<br>
+    • <strong style="color:var(--yellow)">Arc blow</strong>: อาร์กโค้งงอ เกิดจากสนามแม่เหล็กรบกวน`
+  },
+  'holder': {
+    title:'✋ ที่จับลวดเชื่อม (Electrode Holder)',
+    desc:`อุปกรณ์จับลวดเชื่อมและถ่ายกระแสไฟ<br>
+    • แบบ <strong>Twist</strong>: หมุนล็อคลวดเชื่อม<br>
+    • แบบ <strong>Clamp</strong>: กดสปริงล็อค<br>
+    • ขนาด: 150A, 200A, 300A, 400A<br>
+    • ฉนวนหุ้มทั้งหมดยกเว้นปากคีบ — ห้ามแตะชิ้นงานขณะวางลง`
+  },
+  'electrode': {
+    title:'🔩 ลวดเชื่อมหุ้มฟลักซ์ (Flux-Coated Electrode)',
+    desc:`ประกอบด้วยแกนโลหะ + ฟลักซ์หุ้ม<br>
+    • <strong style="color:var(--yellow)">แกนโลหะ</strong>: หลอมกลายเป็นแนวเชื่อม<br>
+    • <strong style="color:var(--orange)">ฟลักซ์</strong>: ไหม้สร้างแก๊ส + สแลก ปกคลุมบ่อหลอมละลาย<br>
+    • รหัสลวด AWS: <strong>E6013</strong> (กระแสต่ำ) | <strong>E7018</strong> (ความแข็งแรงสูง)<br>
+    • ขนาด: 1.6–6.0mm / ความยาว: 250–450mm`
+  },
+  'arc': {
+    title:'⚡ อาร์ก (Electric Arc)',
+    desc:`การปล่อยประจุไฟฟ้าระหว่างปลายลวดกับชิ้นงาน<br>
+    • อุณหภูมิ: <strong style="color:var(--red)">3,000–6,500°C</strong> (สูงกว่าดวงอาทิตย์ผิว)<br>
+    • ระยะอารกที่เหมาะสม ≈ เส้นผ่านศูนย์กลางลวด<br>
+    • อาร์กสั้นเกินไป: ลวดติดงาน / อาร์กยาวเกินไป: สแตอากาศ รูพรุน`
+  },
+  'workpiece': {
+    title:'🔲 ชิ้นงาน + แนวเชื่อม (Workpiece + Weld)',
+    desc:`โลหะที่ต้องการเชื่อมต่อกัน<br>
+    • บ่อหลอมละลาย (Weld Pool): โลหะเหลว อุณหภูมิ 1,500–1,600°C<br>
+    • สแลก: ฟลักซ์ที่ไหม้ลอยบนผิว ป้องกันออกซิเดชัน ต้องสกัดออกหลังเชื่อม<br>
+    • แนวเชื่อม: โลหะที่แข็งตัวแล้ว ควรมีความกว้าง 2.5–3× ขนาดลวด`
+  },
+  'ground': {
+    title:'🌍 ที่ต่อสายดิน (Ground Clamp / Work Clamp)',
+    desc:`คีบสายดินกับชิ้นงานหรือโต๊ะเชื่อม<br>
+    • ต้องคีบให้แน่น สัมผัสโลหะเปลือย ไม่มีสี/สนิม<br>
+    • ตำแหน่งที่ดี: ใกล้จุดเชื่อมมากที่สุด<br>
+    • <strong style="color:var(--red)">ห้ามต่อ</strong>ผ่านลูกปืน เพลา หรือชิ้นส่วนเคลื่อนที่ เพราะกระแสทำลายผิวงาน`
+  }
+};
+
+const QUIZ_DATA = [
+  {q:'กระแสไฟเชื่อมที่ต่ำเกินไปทำให้เกิดปัญหาอะไร?',
+   opts:['สแลกฝังใน / อาร์กไม่เสถียร','แนวเชื่อมกว้างเกินไป','สแตอากาศมาก','ซึมลึกมากเกินไป'],
+   correct:0, reason:'กระแสต่ำทำให้ความร้อนน้อย อาร์กไม่เสถียร บ่อหลอมไม่สมบูรณ์ ฟลักซ์ไม่ทันทำปฏิกิริยา → สแลกฝังใน'},
+  {q:'ระยะอารกที่ยาวเกินไปส่งผลอย่างไรต่อแนวเชื่อม?',
+   opts:['แนวแคบและซึมลึก','แนวกว้างแบน รูพรุน สแตอากาศ','แนวนูนสูงแคบ','ไม่มีผลต่อแนวเชื่อม'],
+   correct:1, reason:'ระยะอารกยาวทำให้แรงดันสูง บ่อหลอมกว้าง โลหะหลอมละลายสัมผัสอากาศนาน เกิดรูพรุนและสแตอากาศมาก'},
+  {q:'ลวดเชื่อม 3.2mm ควรใช้กระแสไฟในช่วงใด?',
+   opts:['20–50 A','80–150 A','200–280 A','300–400 A'],
+   correct:1, reason:'ตามมาตรฐาน AWS ลวด 3.2mm ใช้กระแส 80–150A ขึ้นกับทาเชื่อมและชนิดลวด'},
+  {q:'มุมลวดเชื่อมแบบเอียงหลัง (Backhand) ให้ผลอย่างไร?',
+   opts:['แนวเชื่อมกว้าง ซึมลึกน้อย','แนวเชื่อมแคบ ซึมลึกมาก','ไม่มีผลต่อซึมลึก','สแตอากาศน้อยที่สุด'],
+   correct:1, reason:'การเอียงหลัง (Backhand) ทำให้แรงอาร์กผลักบ่อหลอมไปข้างหน้า เพิ่มซึมลึก แนวเชื่อมแคบและนูนกว่า'},
+  {q:'ความเร็วเชื่อมที่สูงเกินไปทำให้เกิดอะไร?',
+   opts:['แนวเชื่อมกว้างมาก','การทะลุ (Burn-through)','แนวเชื่อมแคบ ไม่หลอมสมบูรณ์','สแลกมากขึ้น'],
+   correct:2, reason:'ความเร็วสูงทำให้ความร้อนสะสมน้อย บ่อหลอมละลายไม่สมบูรณ์ แนวเชื่อมแคบและไม่ต่อเนื่อง (Cold lap)'},
+  {q:'การเชื่อม SMAW สามารถใช้ไฟฟ้าชนิดใดได้บ้าง?',
+   opts:['DC เท่านั้น','AC เท่านั้น','DC หรือ AC ขึ้นกับชนิดลวด','ไม่ต้องใช้ไฟฟ้า'],
+   correct:2, reason:'SMAW ใช้ได้ทั้ง DC และ AC ขึ้นกับชนิดลวด เช่น E6013 ใช้ได้ทั้งคู่ แต่ E7018 นิยม DC+'},
+  {q:'ฟลักซ์ที่หุ้มลวดเชื่อม SMAW มีหน้าที่หลักอะไร?',
+   opts:['เพิ่มความแข็งแรงแกนลวด','สร้างแก๊สปกคลุมและสแลกป้องกันออกซิเดชัน','ลดอุณหภูมิอาร์ก','เพิ่มความนำไฟฟ้า'],
+   correct:1, reason:'ฟลักซ์ไหม้สร้าง CO₂+CO ปกคลุมบ่อหลอม และสร้างสแลกลอยบนผิวป้องกันออกซิเดชันระหว่างการแข็งตัว'}
+];
+
+/* ─────────────────────────────────────────
+   STATE
+───────────────────────────────────────── */
+let visitedTabs = new Set(['equip']);
+let quizAnswers = {};
+let quizChecked = false;
+let techAngle = 'vert';
+
+/* ─────────────────────────────────────────
+   TABS
+───────────────────────────────────────── */
+function switchTab(name, btn) {
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  document.querySelectorAll('.tab-content').forEach(c=>c.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  visitedTabs.add(name);
+  updateProgress();
+  if(name==='quiz') initQuizUI();
+}
+
+function updateProgress() {
+  const tabs = ['equip','current','tech','quiz'];
+  const pct = Math.round(visitedTabs.size / tabs.length * 100);
+  document.getElementById('prog-fill').style.width = pct+'%';
+  document.getElementById('prog-label').textContent = `สำรวจแล้ว ${visitedTabs.size}/${tabs.length} หัวข้อ (${pct}%)`;
+}
+
+/* ─────────────────────────────────────────
+   EQUIPMENT
+───────────────────────────────────────── */
+function showEquip(id, li) {
+  document.querySelectorAll('.equip-list li').forEach(el=>el.classList.remove('active'));
+  if(li) li.classList.add('active');
+  const data = EQUIP_DATA[id];
+  if(!data) return;
+  document.getElementById('equip-detail').innerHTML =
+    `<strong style="color:var(--blue);display:block;margin-bottom:6px">${data.title}</strong>${data.desc}`;
+}
+
+/* ─────────────────────────────────────────
+   BEAD DRAWING HELPERS
+───────────────────────────────────────── */
+function drawBead(crownEl, penEl, slagEl, CX, SY, W, Hc, Hp, color, dimsEl, spatterEl, label) {
+  // Crown: quadratic bezier arch
+  crownEl.setAttribute('d',
+    `M ${CX-W/2},${SY} Q ${CX-W/4},${SY-Hc*1.8} ${CX},${SY-Hc} Q ${CX+W/4},${SY-Hc*1.8} ${CX+W/2},${SY} Z`);
+  if(color) crownEl.setAttribute('fill', color);
+
+  // Penetration
+  penEl.setAttribute('d',
+    `M ${CX-W*0.4},${SY} Q ${CX},${SY+Hp*1.3} ${CX+W*0.4},${SY} Z`);
+
+  // Slag (slightly narrower, above crown)
+  slagEl.setAttribute('d',
+    `M ${CX-W*0.45},${SY} Q ${CX-W*0.2},${SY-Hc*1.5} ${CX},${SY-Hc*0.9} Q ${CX+W*0.2},${SY-Hc*1.5} ${CX+W*0.45},${SY} Z`);
+
+  // Dimension lines
+  if(dimsEl) {
+    dimsEl.innerHTML = '';
+    const ns = 'http://www.w3.org/2000/svg';
+    // Width
+    const wY = SY - Hc - 12;
+    const mkLine = (x1,y1,x2,y2,col) => {
+      const l = document.createElementNS(ns,'line');
+      l.setAttribute('x1',x1); l.setAttribute('y1',y1);
+      l.setAttribute('x2',x2); l.setAttribute('y2',y2);
+      l.setAttribute('stroke',col||'#555'); l.setAttribute('stroke-width','0.8');
+      l.setAttribute('stroke-dasharray','2,2');
+      dimsEl.appendChild(l);
+    };
+    const mkText = (x,y,txt,col,anchor) => {
+      const t = document.createElementNS(ns,'text');
+      t.setAttribute('x',x); t.setAttribute('y',y);
+      t.setAttribute('fill',col||'#888'); t.setAttribute('font-size','9');
+      t.setAttribute('text-anchor',anchor||'middle');
+      t.textContent = txt;
+      dimsEl.appendChild(t);
+    };
+    mkLine(CX-W/2, wY, CX-W/2, SY-2, '#446');
+    mkLine(CX+W/2, wY, CX+W/2, SY-2, '#446');
+    mkLine(CX-W/2+2, wY, CX+W/2-2, wY, '#668');
+    mkText(CX, wY-3, `W=${(W/5).toFixed(1)}mm`, '#7EB8FF');
+    mkText(CX+W/2+16, SY-Hc/2, `h=${(Hc/5).toFixed(1)}`, '#F78166', 'start');
+    mkText(CX, SY+Hp*0.6+3, `p=${(Hp/5).toFixed(1)}mm`, '#FB923C');
+  }
+
+  // Spatter
+  if(spatterEl) spatterEl.innerHTML = '';
+}
+
+/* ─────────────────────────────────────────
+   CURRENT LAB
+───────────────────────────────────────── */
+function updateCurrent() {
+  const A = parseInt(document.getElementById('cur-slider').value);
+  document.getElementById('cur-val').textContent = A + ' A';
+
+  const CX=160, SY=90;
+  let W, Hc, Hp, status, cls, beadTxt, arcTxt, penTxt, probTxt, clsBead, clsArc, clsPen, clsProb;
+
+  if(A < 75) {
+    // LOW
+    W = 20 + A*0.15; Hc = 18 - A*0.06; Hp = 3 + A*0.04;
+    status='🔴 กระแสต่ำเกินไป'; cls='status-low';
+    beadTxt='แคบ นูนสูง ไม่สม่ำเสมอ'; arcTxt='ไม่เสถียร ดับบ่อย';
+    penTxt='น้อยมาก ไม่สมบูรณ์'; probTxt='สแลกฝังใน, ลวดติดงาน';
+    clsBead='bad'; clsArc='bad'; clsPen='bad'; clsProb='bad';
+    document.getElementById('bead-label').textContent='กระแสต่ำ — แนวเชื่อมแคบ นูนสูง';
+  } else if(A <= 165) {
+    // OPTIMAL
+    const f = (A-75)/90;
+    W = 30 + f*30; Hc = 12 + f*6; Hp = 8 + f*15;
+    status='🟢 กระแสเหมาะสม'; cls='status-ok';
+    beadTxt='กว้าง-ลึกพอดี สม่ำเสมอ'; arcTxt='เสถียร ควบคุมง่าย';
+    penTxt='ดี เหมาะสม'; probTxt='—';
+    clsBead='good'; clsArc='good'; clsPen='good'; clsProb='good';
+    document.getElementById('bead-label').textContent='กระแสเหมาะสม — แนวเชื่อมสมบูรณ์';
+  } else {
+    // HIGH
+    const f = (A-165)/55;
+    W = 60 + f*40; Hc = 8 - f*3; Hp = 23 + f*20;
+    status='🟠 กระแสสูงเกินไป'; cls='status-high';
+    beadTxt='กว้างมาก แบน'; arcTxt='รุนแรง ควบคุมยาก';
+    penTxt='มากเกินไป เสี่ยงทะลุ'; probTxt='สแตอากาศ, Undercut, ควันมาก';
+    clsBead='warn'; clsArc='warn'; clsPen='warn'; clsProb='bad';
+    document.getElementById('bead-label').textContent='กระแสสูง — แนวกว้าง แบน เสี่ยงทะลุ';
+    // Add spatter
+    const sp = document.getElementById('bead-spatter');
+    sp.innerHTML = '';
+    for(let i=0;i<Math.floor(f*12)+3;i++){
+      const ns='http://www.w3.org/2000/svg';
+      const c=document.createElementNS(ns,'circle');
+      const ox = CX-80 + Math.random()*160;
+      const oy = SY-50 + Math.random()*40;
+      c.setAttribute('cx',ox); c.setAttribute('cy',oy);
+      c.setAttribute('r', 1.5+Math.random()*2);
+      c.setAttribute('fill','#FF8C00'); c.setAttribute('opacity','0.7');
+      sp.appendChild(c);
+    }
+  }
+
+  drawBead(
+    document.getElementById('bead-crown'),
+    document.getElementById('bead-pen'),
+    document.getElementById('bead-slag'),
+    CX, SY, W, Hc, Hp, null,
+    document.getElementById('bead-dims-cur'),
+    document.getElementById('bead-spatter'),
+    ''
+  );
+
+  document.getElementById('cur-status').textContent = status;
+  document.getElementById('cur-status').className = 'status-badge '+cls;
+  document.getElementById('cur-bead-text').textContent = beadTxt;
+  document.getElementById('cur-arc-text').textContent = arcTxt;
+  document.getElementById('cur-pen-text').textContent = penTxt;
+  document.getElementById('cur-prob-text').textContent = probTxt;
+  document.getElementById('cur-info-bead').className = 'info-item '+clsBead;
+  document.getElementById('cur-info-arc').className = 'info-item '+clsArc;
+  document.getElementById('cur-info-pen').className = 'info-item '+clsPen;
+  document.getElementById('cur-info-prob').className = 'info-item '+clsProb;
+}
+
+/* ─────────────────────────────────────────
+   ARC LENGTH LAB
+───────────────────────────────────────── */
+function updateArcLen() {
+  const L = parseInt(document.getElementById('arc-slider').value);
+  document.getElementById('arc-val').textContent = L + ' mm';
+  const CX=160, SY=90;
+  let W, Hc, Hp, status, cls, shapeTxt, arcTxt, volTxt, probTxt, clsShape, clsArc, clsVol, clsProb;
+
+  if(L <= 3) {
+    const f = (3-L)/2;
+    W = 40 - f*18; Hc = 18 + f*10; Hp = 15 - f*5;
+    status='🔴 ระยะสั้นเกินไป'; cls='status-low';
+    shapeTxt='แคบ นูนสูงมาก'; arcTxt='ไม่เสถียร เสี่ยงติด'; volTxt='ต่ำ ~15–18V'; probTxt='ลวดติดงาน, สแลกฝังใน';
+    clsShape='bad'; clsArc='bad'; clsVol='warn'; clsProb='bad';
+    document.getElementById('arc-label').textContent='ระยะสั้น — แนวเชื่อมนูนสูง เสี่ยงลวดติด';
+  } else if(L <= 7) {
+    const f = (L-3)/4;
+    W = 22 + f*20; Hc = 8 + f*8; Hp = 10 + f*8;
+    status='🟢 ระยะอารกเหมาะสม'; cls='status-ok';
+    shapeTxt='กว้าง-ลึกสมดุล'; arcTxt='เสถียร สม่ำเสมอ'; volTxt='~20–25V เหมาะสม'; probTxt='—';
+    clsShape='good'; clsArc='good'; clsVol='good'; clsProb='good';
+    document.getElementById('arc-label').textContent='ระยะเหมาะสม — แนวเชื่อมสมบูรณ์';
+  } else {
+    const f = Math.min(1,(L-7)/8);
+    W = 42 + f*40; Hc = 16 - f*8; Hp = 18 - f*5;
+    status='🟠 ระยะยาวเกินไป'; cls='status-high';
+    shapeTxt='กว้างมาก แบน'; arcTxt='ไม่เสถียร กระจาย'; volTxt='สูง >28V'; probTxt='รูพรุน, สแตอากาศ, ออกซิเดชัน';
+    clsShape='warn'; clsArc='bad'; clsVol='warn'; clsProb='bad';
+    document.getElementById('arc-label').textContent='ระยะยาว — แนวกว้างแบน รูพรุน สแตอากาศ';
+    // Add porosity
+    const pores = document.getElementById('arc-pores');
+    pores.innerHTML='';
+    const ns='http://www.w3.org/2000/svg';
+    for(let i=0;i<Math.floor(f*8)+2;i++){
+      const c=document.createElementNS(ns,'circle');
+      c.setAttribute('cx', CX-W/3+Math.random()*W*0.66);
+      c.setAttribute('cy', SY-3+Math.random()*10);
+      c.setAttribute('r', 2+Math.random()*3);
+      c.setAttribute('fill','none'); c.setAttribute('stroke','#888');
+      c.setAttribute('stroke-width','1');
+      pores.appendChild(c);
+    }
+  }
+  if(L > 3 && L <= 7) document.getElementById('arc-pores').innerHTML='';
+
+  drawBead(
+    document.getElementById('arc-crown'),
+    document.getElementById('arc-pen'),
+    document.getElementById('arc-slag'),
+    CX, SY, W, Hc, Hp, null,
+    document.getElementById('arc-dims'), null, ''
+  );
+
+  document.getElementById('arc-status').textContent = status;
+  document.getElementById('arc-status').className = 'status-badge '+cls;
+  document.getElementById('arc-shape-text').textContent = shapeTxt;
+  document.getElementById('arc-arc-text').textContent = arcTxt;
+  document.getElementById('arc-vol-text').textContent = volTxt;
+  document.getElementById('arc-prob-text').textContent = probTxt;
+  document.getElementById('arc-info-shape').className = 'info-item '+clsShape;
+  document.getElementById('arc-info-arc').className = 'info-item '+clsArc;
+  document.getElementById('arc-info-vol').className = 'info-item '+clsVol;
+  document.getElementById('arc-info-prob').className = 'info-item '+clsProb;
+}
+
+/* ─────────────────────────────────────────
+   TECHNIQUE LAB
+───────────────────────────────────────── */
+function setAngle(mode, btn) {
+  document.querySelectorAll('.angle-btn').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  techAngle = mode;
+  const descs = {
+    fore: 'มุมลวดเอียงหน้า (Forehand) 10–15° ในทิศเชื่อม: บ่อหลอมละลายถูกผลักนำหน้า แนวกว้าง ซึมลึกน้อย เหมาะโลหะบาง',
+    vert: 'มุมลวดตั้งฉาก 90°: การซึมลึกปานกลาง แนวเชื่อมสมมาตร เหมาะกับงานทั่วไปทุกท่า',
+    back: 'มุมลวดเอียงหลัง (Backhand) 10–15° ออกจากทิศเชื่อม: บ่อหลอมตามหลังอาร์ก ซึมลึกมาก แนวแคบนูน เหมาะโลหะหนา'
+  };
+  document.getElementById('angle-desc').textContent = descs[mode];
+  updateTech();
+}
+
+function updateTech() {
+  const spd = parseInt(document.getElementById('spd-slider').value);
+  document.getElementById('spd-val').textContent = spd + ' mm/min';
+
+  // Speed effect
+  let W_mm, H_mm, P_mm, heatTxt, status, cls, label;
+  if(spd < 90) {
+    const f = (90-spd)/40;
+    W_mm = 8 + f*6; H_mm = 4 + f*3; P_mm = 2 + f*1;
+    heatTxt = 'สูงมาก'; status = '🔴 ช้าเกินไป'; cls='status-low';
+    label='ช้าเกินไป — แนวกว้าง เสี่ยงทะลุ';
+  } else if(spd <= 200) {
+    const f = (spd-90)/110;
+    W_mm = 7 - f*2; H_mm = 3.5 + f*0.5; P_mm = 3 + f*1.5;
+    heatTxt = 'เหมาะสม'; status = '🟢 เหมาะสม'; cls='status-ok';
+    label='ความเร็วเหมาะสม — แนวเชื่อมสมบูรณ์';
+  } else {
+    const f = (spd-200)/100;
+    W_mm = 5 - f*3; H_mm = 2 - f*1; P_mm = 2 - f*1.5;
+    heatTxt = 'ต่ำ'; status = '🟠 เร็วเกินไป'; cls='status-high';
+    label='เร็วเกินไป — แนวแคบ ไม่หลอมสมบูรณ์';
+  }
+
+  // Angle effect
+  const aModW = {fore:1.3, vert:1.0, back:0.8};
+  const aModP = {fore:0.7, vert:1.0, back:1.3};
+  W_mm *= aModW[techAngle]; P_mm *= aModP[techAngle];
+
+  // Update bars
+  document.getElementById('bar-width').style.width = Math.min(100,W_mm/14*100)+'%';
+  document.getElementById('bar-height').style.width = Math.min(100,H_mm/7*100)+'%';
+  document.getElementById('bar-pen').style.width = Math.min(100,P_mm/5*100)+'%';
+  const heatPct = spd < 90 ? 90 : spd > 200 ? 20 : 60;
+  document.getElementById('bar-heat').style.width = heatPct+'%';
+  document.getElementById('bar-width-v').textContent = W_mm.toFixed(1)+'mm';
+  document.getElementById('bar-height-v').textContent = H_mm.toFixed(1)+'mm';
+  document.getElementById('bar-pen-v').textContent = P_mm.toFixed(1)+'mm';
+  document.getElementById('bar-heat-v').textContent = heatTxt;
+
+  document.getElementById('spd-status').textContent = status;
+  document.getElementById('spd-status').className = 'status-badge '+cls;
+
+  // Draw tech bead
+  const CX=150, SY=100;
+  const W=W_mm*6, Hc=H_mm*6, Hp=P_mm*8;
+  drawBead(
+    document.getElementById('tech-crown'),
+    document.getElementById('tech-pen'),
+    document.getElementById('tech-slag') || {setAttribute:()=>{}},
+    CX, SY, W, Hc, Hp,
+    'url(#techBeadGrad)',
+    document.getElementById('tech-dims'), null, ''
+  );
+
+  // Add tech-slag if missing
+  let ts = document.getElementById('tech-slag');
+  if(!ts) {
+    const ns='http://www.w3.org/2000/svg';
+    ts = document.createElementNS(ns,'path'); ts.id='tech-slag';
+    ts.setAttribute('fill','#5A3A1A'); ts.setAttribute('opacity','0.7');
+    document.getElementById('tech-svg').insertBefore(ts, document.getElementById('tech-crown'));
+  }
+
+  document.getElementById('tech-label').textContent = label;
+
+  // Update electrode angle visual
+  const angles = {fore:75, vert:90, back:105}; // in SVG degrees (from baseline)
+  const deg = angles[techAngle];
+  const rad = (90-deg)*Math.PI/180; // convert to SVG
+  const ex1=CX, ey1=SY;
+  const eLen=55;
+  const ex2 = CX - eLen*Math.sin((deg-90)*Math.PI/180);
+  const ey2 = SY - eLen*Math.cos((deg-90)*Math.PI/180);
+  const el = document.getElementById('tech-elec');
+  if(el){ el.setAttribute('x1',ex2); el.setAttribute('y1',ey2); el.setAttribute('x2',ex1); el.setAttribute('y2',ey1); }
+
+  // Angle SVG update
+  updateAngleSVG(deg);
+}
+
+function updateAngleSVG(deg) {
+  const CX=140, CY=115;
+  const eLen=65;
+  const rad=(90-deg)*Math.PI/180;
+  const ex = CX - eLen*Math.sin((deg-90)*Math.PI/180);
+  const ey = CY - eLen*Math.cos((deg-90)*Math.PI/180);
+  const el1 = document.getElementById('angle-elec');
+  const el2 = document.getElementById('angle-elec2');
+  if(el1){ el1.setAttribute('x1',ex); el1.setAttribute('y1',ey); el1.setAttribute('x2',CX); el1.setAttribute('y2',CY); }
+  if(el2){ el2.setAttribute('x1',ex+1); el2.setAttribute('y1',ey+1); el2.setAttribute('x2',CX); el2.setAttribute('y2',CY); }
+
+  // Arc indicator
+  const arcEl = document.getElementById('angle-arc');
+  const r=25;
+  const endRad = (90-deg)*Math.PI/180;
+  const ax = CX + r*Math.cos(Math.PI/2 + endRad);
+  const ay = CY - r*Math.sin(Math.PI/2 + endRad);
+  const lf = deg > 90 ? 1 : 0;
+  arcEl.setAttribute('d',`M ${CX} ${CY-r} A ${r} ${r} 0 ${lf} 1 ${ax.toFixed(1)} ${ay.toFixed(1)}`);
+
+  const degText = {fore:'75°', vert:'90°', back:'105°'};
+  const degLabel = {fore:'เอียงหน้า — แนวกว้าง ซึมตื้น', vert:'ตั้งฉาก — ซึมลึกปานกลาง', back:'เอียงหลัง — แนวแคบ ซึมลึก'};
+  document.getElementById('angle-deg-text').textContent = degText[techAngle] || '90°';
+  document.getElementById('angle-label').textContent = degLabel[techAngle] || '';
+}
+
+/* ─────────────────────────────────────────
+   QUIZ
+───────────────────────────────────────── */
+function initQuizUI() {
+  quizAnswers = {}; quizChecked = false;
+  const grid = document.getElementById('quiz-grid');
+  grid.innerHTML = '';
+  document.getElementById('quiz-score').textContent = '0';
+  document.getElementById('quiz-total').textContent = QUIZ_DATA.length;
+
+  QUIZ_DATA.forEach((q, idx) => {
+    const card = document.createElement('div');
+    card.className = 'quiz-card';
+    card.dataset.idx = idx;
+    card.dataset.correct = q.correct;
+    card.innerHTML = `<div class="quiz-q">${idx+1}. ${q.q}</div>
+      <div class="quiz-opts">
+        ${q.opts.map((o,i)=>`<div class="quiz-opt" data-val="${i}" onclick="selectOpt(this,${idx},${i},${q.correct},'${q.reason.replace(/'/g,"\\'")}')">
+          ${String.fromCharCode(65+i)}. ${o}</div>`).join('')}
+      </div>
+      <div class="quiz-reason" style="display:none"></div>`;
+    grid.appendChild(card);
+  });
+}
+
+function selectOpt(el, idx, val, correct, reason) {
+  if(quizChecked) return;
+  quizAnswers[idx] = val;
+  el.closest('.quiz-card').querySelectorAll('.quiz-opt').forEach(o=>o.classList.remove('selected-opt'));
+  el.classList.add('selected-opt');
+  document.getElementById('quiz-score').textContent = Object.keys(quizAnswers).length;
+}
+
+function checkAllQuiz() {
+  if(Object.keys(quizAnswers).length < QUIZ_DATA.length){ alert('กรุณาเลือกคำตอบให้ครบทุกข้อ'); return; }
+  quizChecked = true;
+  let correct = 0;
+  document.querySelectorAll('.quiz-card').forEach(card=>{
+    const idx = parseInt(card.dataset.idx);
+    const ans = quizAnswers[idx];
+    const right = parseInt(card.dataset.correct);
+    const ok = ans === right;
+    if(ok) correct++;
+    card.querySelectorAll('.quiz-opt').forEach(o=>{
+      const v = parseInt(o.dataset.val);
+      if(v===right) o.classList.add('correct-opt');
+      else if(v===ans && !ok) o.classList.add('wrong-opt');
+    });
+    const reasonEl = card.querySelector('.quiz-reason');
+    if(reasonEl){
+      reasonEl.style.display='';
+      reasonEl.style.color = ok ? 'var(--green)' : 'var(--red)';
+      reasonEl.textContent = (ok?'✅ ถูกต้อง! ':'❌ ') + QUIZ_DATA[idx].reason;
+    }
+  });
+  document.getElementById('quiz-score').textContent = correct;
+  const pct = Math.round(correct/QUIZ_DATA.length*100);
+  if(pct >= 70) setTimeout(()=>showModal(correct), 500);
+}
+
+function resetQuiz(){ initQuizUI(); }
+
+function showModal(score) {
+  const pct = Math.round(score/QUIZ_DATA.length*100);
+  document.getElementById('modal-score').textContent = score+'/'+QUIZ_DATA.length;
+  document.getElementById('modal-title').textContent = pct===100 ? 'ยอดเยี่ยม! 🌟' : 'ดีมาก! 👍';
+  document.getElementById('modal-msg').textContent = pct===100 ? 'เชี่ยวชาญ SMAW อย่างสมบูรณ์!' : `ทำได้ ${pct}% — ทบทวนหัวข้อที่พลาดแล้วลองใหม่`;
+  document.getElementById('modal').classList.add('show');
+  if(pct>=80) launchConfetti();
+}
+function closeModal(){ document.getElementById('modal').classList.remove('show'); }
+function goToM5(){ closeModal(); window.location.href='M5_GMAW_Parameters.html'; }
+
+function launchConfetti() {
+  const colors = ['#58A6FF','#3FB950','#F78166','#D29922','#BC8CFF'];
+  for(let i=0;i<80;i++){
+    const d=document.createElement('div');
+    const sz=5+Math.random()*8, dur=1.4+Math.random()*2;
+    d.style.cssText=`position:fixed;top:-12px;left:${Math.random()*100}vw;width:${sz}px;height:${sz}px;background:${colors[Math.floor(Math.random()*colors.length)]};border-radius:${Math.random()>.5?'50%':'3px'};pointer-events:none;z-index:9999;animation:confFall ${dur}s ease-in forwards`;
+    document.body.appendChild(d);
+    setTimeout(()=>d.remove(),(dur+.5)*1000);
+  }
+}
+
+/* ─────────────────────────────────────────
+   INIT
+───────────────────────────────────────── */
+document.addEventListener('DOMContentLoaded',()=>{
+  updateProgress();
+  updateCurrent();
+  updateArcLen();
+  updateTech();
+  setAngle('vert', document.querySelector('.angle-btn.active'));
+  initQuizUI();
+});
+</script>
+</body>
+</html>
